@@ -1,0 +1,10 @@
+components:
+    schemas:
+        DeleteUserRequest:
+            additionalProperties: false
+            properties:
+                confirmation:
+                    $ref: ../auth/confirmation.yaml#/components/schemas/Confirmation
+            required:
+                - confirmation
+            type: object

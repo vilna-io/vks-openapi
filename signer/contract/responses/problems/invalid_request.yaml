@@ -1,0 +1,8 @@
+components:
+  responses:
+    invalidRequest:
+      description: The request was malformed or failed validation.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "../../schemas/common/problems/invalid_request_problem.yaml#/components/schemas/InvalidRequestProblem"

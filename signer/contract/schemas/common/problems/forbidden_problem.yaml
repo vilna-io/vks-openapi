@@ -1,0 +1,26 @@
+components:
+    schemas:
+        ForbiddenProblem:
+            properties:
+                code:
+                    type: string
+                detail:
+                    type: string
+                instance:
+                    type: string
+                status:
+                    maximum: 599
+                    minimum: 100
+                    type: integer
+                title:
+                    type: string
+                type:
+                    format: uri
+                    type: string
+            required:
+                - type
+                - title
+                - status
+                - code
+                - detail
+            type: object

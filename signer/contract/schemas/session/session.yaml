@@ -1,0 +1,21 @@
+components:
+    schemas:
+        Session:
+            description: 'Configured defaults: full 12h, idle 30m, limited 10m. Absolute expiry never extends. Reads never elevate flow.'
+            properties:
+                expires_at:
+                    format: date-time
+                    type: string
+                flow:
+                    $ref: session_flow.yaml#/components/schemas/SessionFlow
+                idle_expires_at:
+                    format: date-time
+                    type: string
+                user:
+                    $ref: session_user.yaml#/components/schemas/SessionUser
+            required:
+                - user
+                - expires_at
+                - idle_expires_at
+                - flow
+            type: object

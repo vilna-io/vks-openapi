@@ -1,0 +1,6 @@
+components:
+  schemas:
+    HubPairingState:
+      type: string
+      description: The singleton Hub relationship known to this API process.
+      enum: [unpaired, pending_confirmation, paired]

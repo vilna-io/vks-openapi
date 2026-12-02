@@ -1,0 +1,6 @@
+components:
+  schemas:
+    ChainFamily:
+      type: string
+      description: The blockchain family an account's address format belongs to.
+      enum: [evm, bitcoin, tron, solana]

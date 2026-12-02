@@ -1,0 +1,9 @@
+components:
+    schemas:
+        SessionIssuedResponse:
+            properties:
+                item:
+                    $ref: session_issued.yaml#/components/schemas/SessionIssued
+            required:
+                - item
+            type: object

@@ -1,0 +1,10 @@
+components:
+    schemas:
+        DisableMeTOTPRequest:
+            additionalProperties: false
+            properties:
+                confirmation:
+                    $ref: confirmation.yaml#/components/schemas/Confirmation
+            required:
+                - confirmation
+            type: object

@@ -1,0 +1,8 @@
+components:
+  responses:
+    precondition:
+      description: The request is valid but the resource state does not permit this action.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "../../schemas/common/problems/precondition_problem.yaml#/components/schemas/PreconditionProblem"

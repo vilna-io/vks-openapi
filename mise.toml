@@ -1,0 +1,44 @@
+[tools]
+node = "26.14.0"
+"npm:yaml" = "2.9.1"
+
+[settings]
+lockfile = true
+
+[tasks.check]
+depends = ["test", "test:schema-rules", "lint:safe-integer", "check:docs"]
+run = "mise run -C signer check"
+
+[tasks."release:qualify"]
+run = "./mise-tasks/release/qualify"
+
+[tasks.test]
+description = "Exercise real compatibility failure probes in isolation"
+run = "./mise-tasks/version-gate_test.sh"
+
+[tasks."test:schema-rules"]
+run = "node --test scripts/schema-rules.test.mjs"
+
+[tasks."lint:safe-integer"]
+run = '''
+set -eu
+export NODE_PATH="$(mise where npm:yaml)/node_modules"
+node scripts/safe-integer.mjs signer/contract
+node scripts/safe-integer.test.mjs
+'''
+
+[tasks.lint]
+run = "mise run -C signer lint"
+
+[tasks.generate]
+run = "mise run -C signer generate"
+
+[tasks.verify]
+run = "mise run -C signer verify"
+
+[tasks."version:gate"]
+run = "mise run -C signer version:gate"
+
+[tasks."check:docs"]
+run = "node scripts/check-docs.mjs"
+description = "Check authored documentation links and whitespace"

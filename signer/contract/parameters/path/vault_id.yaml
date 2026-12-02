@@ -1,0 +1,10 @@
+components:
+  parameters:
+    VaultId:
+      name: vault_id
+      in: path
+      required: true
+      description: The vault's id.
+      schema:
+        type: string
+        format: uuid

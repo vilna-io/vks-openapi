@@ -1,0 +1,13 @@
+components:
+    schemas:
+        CreateSessionRequest:
+            additionalProperties: false
+            properties:
+                login:
+                    $ref: ../auth/login.yaml#/components/schemas/Login
+                password:
+                    $ref: ../auth/password.yaml#/components/schemas/Password
+            required:
+                - login
+                - password
+            type: object

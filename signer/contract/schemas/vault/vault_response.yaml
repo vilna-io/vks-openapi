@@ -1,0 +1,8 @@
+components:
+  schemas:
+    VaultResponse:
+      type: object
+      required: [item]
+      properties:
+        item:
+          $ref: "./vault.yaml#/components/schemas/Vault"

@@ -1,0 +1,11 @@
+components:
+    parameters:
+        SignerActivity:
+            description: Only explicit human activity renews idle of a still valid session, bounded by absolute expiry. Ordinary polling does not renew idle; this signal is not proof of presence.
+            in: header
+            name: X-Signer-Activity
+            required: false
+            schema:
+                enum:
+                    - active
+                type: string

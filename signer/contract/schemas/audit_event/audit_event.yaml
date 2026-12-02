@@ -1,0 +1,44 @@
+components:
+  schemas:
+    AuditEvent:
+      type: object
+      required: [actor, audit_event_id, signer_id, sequence, event_type, event_payload_hash, canonical_hash, created_at]
+      properties:
+        actor:
+          $ref: "./audit_actor.yaml#/components/schemas/AuditActor"
+        audit_event_id:
+          type: string
+          format: uuid
+          description: Identifier of the audit event.
+        signer_id:
+          type: string
+          format: uuid
+        vault_id:
+          type: string
+          format: uuid
+          description: The vault this event is about — absent when the event is not about a vault.
+        account_id:
+          type: string
+          format: uuid
+          description: The account this event is about — absent when the event is not about an account.
+        sequence:
+          type: integer
+          format: int64
+          minimum: 0
+        event_type:
+          type: string
+          minLength: 1
+        event_payload_hash:
+          $ref: "./audit_event_payload_hash.yaml#/components/schemas/AuditEventPayloadHash"
+        previous_event_hash:
+          $ref: "../common/hash.yaml#/components/schemas/Hash"
+        canonical_hash:
+          $ref: "../common/hash.yaml#/components/schemas/Hash"
+        decision_source:
+          $ref: "../common/decision_source.yaml#/components/schemas/DecisionSource"
+        explanation:
+          type: string
+          minLength: 1
+        created_at:
+          type: string
+          format: date-time

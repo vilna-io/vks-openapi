@@ -1,0 +1,6 @@
+components:
+  schemas:
+    APIState:
+      type: string
+      description: The local HTTP process lifecycle visible to a manager request.
+      enum: [ready, draining]

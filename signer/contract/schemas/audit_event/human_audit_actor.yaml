@@ -1,0 +1,14 @@
+components:
+  schemas:
+    HumanAuditActor:
+      type: object
+      required: [kind, user_id, login_snapshot]
+      properties:
+        kind:
+          type: string
+          enum: [human]
+        user_id:
+          type: string
+          format: uuid
+        login_snapshot:
+          $ref: "../auth/login.yaml#/components/schemas/Login"

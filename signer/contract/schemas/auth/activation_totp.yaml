@@ -1,0 +1,14 @@
+components:
+    schemas:
+        ActivationTOTP:
+            additionalProperties: false
+            properties:
+                code:
+                    $ref: totp_code.yaml#/components/schemas/TOTPCode
+                setup_id:
+                    format: uuid
+                    type: string
+            required:
+                - setup_id
+                - code
+            type: object

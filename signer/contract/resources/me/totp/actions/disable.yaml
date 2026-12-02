@@ -1,0 +1,33 @@
+post:
+    description: 'Access: authenticated. Required policy forbids disabling TOTP. Current factor required; revokes all user sessions. Wrong factor gives generic 401 without revocation.'
+    operationId: disableMeTOTP
+    parameters:
+        - $ref: ../../../../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity
+    requestBody:
+        content:
+            application/json:
+                schema:
+                    $ref: ../../../../schemas/auth/disable_me_totp_request.yaml#/components/schemas/DisableMeTOTPRequest
+        required: true
+    responses:
+        "204":
+            description: Successful operation.
+        "400":
+            $ref: ../../../../responses/problems/invalid_request.yaml#/components/responses/invalidRequest
+        "401":
+            $ref: ../../../../responses/problems/unauthorized.yaml#/components/responses/unauthorized
+        "403":
+            $ref: ../../../../responses/problems/forbidden.yaml#/components/responses/forbidden
+        "404":
+            $ref: ../../../../responses/problems/not_found.yaml#/components/responses/notFound
+        "409":
+            $ref: ../../../../responses/problems/conflict.yaml#/components/responses/conflict
+        "422":
+            $ref: ../../../../responses/problems/precondition.yaml#/components/responses/precondition
+        "503":
+            $ref: ../../../../responses/problems/unavailable.yaml#/components/responses/unavailable
+        default:
+            $ref: ../../../../responses/problems/problem.yaml#/components/responses/problem
+    summary: Disable me totp
+    tags:
+        - local-auth

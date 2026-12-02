@@ -1,0 +1,15 @@
+components:
+    schemas:
+        ListUsersResponse:
+            description: Includes pending, active and deleted users without status or role filters.
+            properties:
+                items:
+                    items:
+                        $ref: user.yaml#/components/schemas/User
+                    type: array
+                pager:
+                    $ref: ../common/pager.yaml#/components/schemas/Pager
+            required:
+                - items
+                - pager
+            type: object

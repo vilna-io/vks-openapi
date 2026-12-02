@@ -1,0 +1,8 @@
+components:
+  schemas:
+    StatusResponse:
+      type: object
+      required: [item]
+      properties:
+        item:
+          $ref: "./status.yaml#/components/schemas/Status"

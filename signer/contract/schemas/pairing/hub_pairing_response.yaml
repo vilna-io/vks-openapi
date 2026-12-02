@@ -1,0 +1,8 @@
+components:
+  schemas:
+    HubPairingResponse:
+      type: object
+      required: [item]
+      properties:
+        item:
+          $ref: "./hub_pairing.yaml#/components/schemas/HubPairing"

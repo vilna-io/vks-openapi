@@ -1,0 +1,42 @@
+post:
+    description: 'Access: anonymous. Incorrect login/password, deleted user and expired temporary credentials have identical code/title/detail, without fields or diagnostic headers. TOTP replay and expired codes are indistinguishable.'
+    operationId: createSession
+    requestBody:
+        content:
+            application/json:
+                schema:
+                    $ref: ../../schemas/session/create_session_request.yaml#/components/schemas/CreateSessionRequest
+        required: true
+    responses:
+        "201":
+            content:
+                application/json:
+                    schema:
+                        $ref: ../../schemas/session/session_issued_response.yaml#/components/schemas/SessionIssuedResponse
+            description: Successful operation.
+            headers:
+                Cache-Control:
+                    description: Secrets are available only at issuance.
+                    required: true
+                    schema:
+                        $ref: ../../schemas/auth/issuance_cache_control.yaml#/components/schemas/IssuanceCacheControl
+        "400":
+            $ref: ../../responses/problems/invalid_request.yaml#/components/responses/invalidRequest
+        "401":
+            $ref: ../../responses/problems/unauthorized.yaml#/components/responses/unauthorized
+        "403":
+            $ref: ../../responses/problems/forbidden.yaml#/components/responses/forbidden
+        "404":
+            $ref: ../../responses/problems/not_found.yaml#/components/responses/notFound
+        "409":
+            $ref: ../../responses/problems/conflict.yaml#/components/responses/conflict
+        "422":
+            $ref: ../../responses/problems/precondition.yaml#/components/responses/precondition
+        "503":
+            $ref: ../../responses/problems/unavailable.yaml#/components/responses/unavailable
+        default:
+            $ref: ../../responses/problems/problem.yaml#/components/responses/problem
+    security: []
+    summary: Create session
+    tags:
+        - local-auth

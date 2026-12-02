@@ -1,0 +1,105 @@
+# Both surfaces share one resource set and require local bearer authentication.
+extends:
+  - recommended-strict
+
+plugins:
+  - ../plugins/vks-plugin.mjs
+
+apis:
+  internal:
+    root: contract/internal.spec.yaml
+  public:
+    root: contract/public.spec.yaml
+
+rules:
+  # Exact Auth shape and the sole createSession exception are pinned by source tests.
+  security-defined: error
+  rule/top-level-security-is-required:
+    subject:
+      type: Root
+      property: security
+    assertions:
+      defined: true
+      minLength: 1
+      maxLength: 1
+    severity: error
+    message: Signer surfaces require the single root Auth scheme.
+  rule/security-schemes-required:
+    subject:
+      type: Components
+      property: securitySchemes
+    assertions:
+      defined: true
+    severity: error
+    message: Signer surfaces define local bearer authentication.
+
+  rule/operation-summary-no-trailing-period:
+    subject:
+      type: Operation
+      property: summary
+    assertions:
+      defined: true
+      notPattern: \.$
+    severity: error
+    message: An operation summary is a label, not a sentence — no trailing period.
+  rule/operation-has-description:
+    subject:
+      type: Operation
+      property: description
+    assertions:
+      defined: true
+      nonEmpty: true
+    severity: error
+    message: Every operation carries a description.
+  rule/operation-has-tags:
+    subject:
+      type: Operation
+      property: tags
+    assertions:
+      defined: true
+      nonEmpty: true
+    severity: error
+    message: Every operation declares at least one tag.
+  rule/operation-declares-503:
+    subject:
+      type: Responses
+    assertions:
+      required:
+        - "503"
+    severity: error
+    message: Every operation declares a 503 response.
+  rule/no-bracket-params:
+    subject:
+      type: Parameter
+      property: name
+    assertions:
+      notPattern: '[\[\]]'
+    severity: error
+    message: A query parameter name carries no brackets — use a flat name with explode.
+
+  rule/request-objects-closed:
+    subject:
+      type: MediaType
+      property: schema
+    where:
+      - subject:
+          type: RequestBody
+        assertions:
+          defined: true
+    assertions:
+      vks/requestObjectsClosed: {}
+    severity: error
+    message: Request objects must be closed records or typed maps.
+  rule/response-objects-open:
+    subject:
+      type: MediaType
+      property: schema
+    where:
+      - subject:
+          type: Response
+        assertions:
+          defined: true
+    assertions:
+      vks/responseObjectsOpen: {}
+    severity: error
+    message: Response objects admit future fields.

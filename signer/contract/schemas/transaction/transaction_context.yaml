@@ -1,0 +1,93 @@
+components:
+  schemas:
+    TransactionContext:
+      type: object
+      required: [intent_hash, items]
+      description: Optional local observations, never signing authority. Results are not an atomic snapshot and never modify intent, View, approval eligibility or readiness. Unsupported families or consumers return empty items.
+      properties:
+        intent_hash:
+          $ref: "../common/hash.yaml#/components/schemas/Hash"
+        items:
+          type: array
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/TransactionContextItem"
+    TransactionContextItem:
+      oneOf:
+        - $ref: "#/components/schemas/BitcoinPrevoutContext"
+      discriminator:
+        propertyName: kind
+        mapping:
+          bitcoin_prevout: "#/components/schemas/BitcoinPrevoutContext"
+    BitcoinPrevoutContext:
+      type: object
+      required: [kind, input_index, source_id, observed_at, result]
+      properties:
+        kind:
+          type: string
+          enum: [bitcoin_prevout]
+        input_index:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 499
+          description: Index in the immutable local Bitcoin intent.
+        source_id:
+          type: [string, "null"]
+          format: uuid
+          description: Captured source identity; null when unconfigured. Replacement during lookup does not relabel results.
+        observed_at:
+          type: string
+          format: date-time
+          description: Local observation or attempt time.
+        result:
+          $ref: "#/components/schemas/BitcoinPrevoutResult"
+    BitcoinPrevoutResult:
+      oneOf:
+        - $ref: "#/components/schemas/BitcoinPrevoutAvailable"
+        - $ref: "#/components/schemas/BitcoinPrevoutNotFound"
+        - $ref: "#/components/schemas/BitcoinPrevoutUnavailable"
+      discriminator:
+        propertyName: status
+        mapping:
+          available: "#/components/schemas/BitcoinPrevoutAvailable"
+          not_found: "#/components/schemas/BitcoinPrevoutNotFound"
+          unavailable: "#/components/schemas/BitcoinPrevoutUnavailable"
+    BitcoinPrevoutAvailable:
+      type: object
+      required: [status, amount, script_pubkey, best_block_hash]
+      properties:
+        status:
+          type: string
+          enum: [available]
+        amount:
+          type: string
+          pattern: "^[0-9]+$"
+          maxLength: 19
+          description: Exact satoshi amount observed through Bitcoin Core gettxout.
+        script_pubkey:
+          type: string
+          pattern: "^([0-9a-f]{2})*$"
+        best_block_hash:
+          type: string
+          pattern: "^[0-9a-f]{64}$"
+          description: Tip at observation, not the UTXO creation block.
+    BitcoinPrevoutNotFound:
+      type: object
+      required: [status]
+      description: Null gettxout result in the selected source's UTXO view including mempool; not proof of spent or invalid state.
+      properties:
+        status:
+          type: string
+          enum: [not_found]
+    BitcoinPrevoutUnavailable:
+      type: object
+      required: [status, reason]
+      description: Sanitized RPC observation only. Local storage and authentication failures remain normal API errors.
+      properties:
+        status:
+          type: string
+          enum: [unavailable]
+        reason:
+          type: string
+          enum: [not_configured, timeout, unreachable, wrong_network, invalid_response, rpc_error]

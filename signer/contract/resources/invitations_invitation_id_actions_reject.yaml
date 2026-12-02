@@ -1,0 +1,31 @@
+post:
+  operationId: rejectInvitation
+  summary: Reject invitation
+  description: "Commit the local manager's rejection of a pending vault invitation and return its updated projection. Access: authenticated owner only. Operator and limited sessions forbidden."
+  tags: [invitation]
+  parameters:
+    - $ref: "../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
+    - $ref: "../parameters/path/invitation_id.yaml#/components/parameters/InvitationId"
+  responses:
+    "401":
+      $ref: "../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
+    "403":
+      $ref: "../responses/problems/forbidden.yaml#/components/responses/forbidden"
+    "200":
+      description: The invitation after the rejection was committed.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/vault/vault_response.yaml#/components/schemas/VaultResponse"
+    "400":
+      $ref: "../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
+    "404":
+      $ref: "../responses/problems/not_found.yaml#/components/responses/notFound"
+    "409":
+      $ref: "../responses/problems/conflict.yaml#/components/responses/conflict"
+    "422":
+      $ref: "../responses/problems/precondition.yaml#/components/responses/precondition"
+    "503":
+      $ref: "../responses/problems/unavailable.yaml#/components/responses/unavailable"
+    default:
+      $ref: "../responses/problems/problem.yaml#/components/responses/problem"

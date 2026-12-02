@@ -1,0 +1,216 @@
+{
+  "note": "Deterministic fixtures for six EVM actions plus first-use sponsored ERC20 payment. Sponsor events expose funding target and authorization only; inner business calls are opaque. Addresses, amounts and calldata are fixture data, not real network values.",
+  "transfer": {
+    "family": "evm",
+    "action": {
+      "kind": "transfer",
+      "chain_id": "11155111",
+      "payment": {
+        "mode": "self",
+        "nonce": "5",
+        "gas_limit": "21000",
+        "max_fee_per_gas": "20000000000",
+        "max_priority_fee_per_gas": "1000000000"
+      },
+      "event": {
+        "to": "0x222222222222222222222222222222222222bbbb",
+        "value": "1000000000000000000"
+      },
+      "built": {
+        "type": 2,
+        "to": "0x222222222222222222222222222222222222bbbb",
+        "value": "1000000000000000000",
+        "calldata": "0x",
+        "nonce": "5",
+        "gas_limit": "21000",
+        "max_fee_per_gas": "20000000000",
+        "max_priority_fee_per_gas": "1000000000",
+        "authorization_list": []
+      }
+    }
+  },
+  "erc20_transfer": {
+    "family": "evm",
+    "action": {
+      "kind": "erc20_transfer",
+      "chain_id": "11155111",
+      "payment": {
+        "mode": "self",
+        "nonce": "7",
+        "gas_limit": "60000",
+        "max_fee_per_gas": "30000000000",
+        "max_priority_fee_per_gas": "1000000000"
+      },
+      "event": {
+        "token": "0x111111111111111111111111111111111111aaaa",
+        "to": "0x222222222222222222222222222222222222bbbb",
+        "amount": "10000000"
+      },
+      "built": {
+        "type": 2,
+        "to": "0x111111111111111111111111111111111111aaaa",
+        "value": "0",
+        "calldata": "0xa9059cbb000000000000000000000000222222222222222222222222222222222222bbbb0000000000000000000000000000000000000000000000000000000000989680",
+        "nonce": "7",
+        "gas_limit": "60000",
+        "max_fee_per_gas": "30000000000",
+        "max_priority_fee_per_gas": "1000000000",
+        "authorization_list": []
+      }
+    }
+  },
+  "erc20_transfer_sponsored_first_use": {
+    "family": "evm",
+    "action": {
+      "kind": "erc20_transfer",
+      "chain_id": "11155111",
+      "payment": {
+        "mode": "sponsored",
+        "sponsor": "0x333333333333333333333333333333333333cccc",
+        "delegate_nonce": "0",
+        "authorization": {
+          "delegate": "0x444444444444444444444444444444444444dddd",
+          "account_nonce": "1"
+        }
+      },
+      "event": {
+        "token": "0x111111111111111111111111111111111111aaaa",
+        "to": "0x222222222222222222222222222222222222bbbb",
+        "amount": "10000000"
+      },
+      "built": null
+    }
+  },
+  "erc20_approve": {
+    "family": "evm",
+    "action": {
+      "kind": "erc20_approve",
+      "chain_id": "11155111",
+      "payment": {
+        "mode": "self",
+        "nonce": "8",
+        "gas_limit": "55000",
+        "max_fee_per_gas": "30000000000",
+        "max_priority_fee_per_gas": "1000000000"
+      },
+      "event": {
+        "token": "0x111111111111111111111111111111111111aaaa",
+        "spender": "0x555555555555555555555555555555555555eeee",
+        "amount": "5000000"
+      },
+      "built": {
+        "type": 2,
+        "to": "0x111111111111111111111111111111111111aaaa",
+        "value": "0",
+        "calldata": "0x095ea7b3000000000000000000000000555555555555555555555555555555555555eeee00000000000000000000000000000000000000000000000000000000004c4b40",
+        "nonce": "8",
+        "gas_limit": "55000",
+        "max_fee_per_gas": "30000000000",
+        "max_priority_fee_per_gas": "1000000000",
+        "authorization_list": []
+      }
+    }
+  },
+  "delegation": {
+    "family": "evm",
+    "action": {
+      "kind": "delegation",
+      "chain_id": "11155111",
+      "payment": null,
+      "event": {
+        "account_nonce": "2"
+      },
+      "built": null
+    }
+  },
+  "sponsor_envelope": {
+    "family": "evm",
+    "action": {
+      "kind": "sponsor_envelope",
+      "chain_id": "11155111",
+      "payment": {
+        "mode": "self",
+        "nonce": "3",
+        "gas_limit": "150000",
+        "max_fee_per_gas": "30000000000",
+        "max_priority_fee_per_gas": "1000000000"
+      },
+      "event": {
+        "to": "0x666666666666666666666666666666666666ffff",
+        "authorization": {
+          "chain_id": "11155111",
+          "delegate": "0x444444444444444444444444444444444444dddd",
+          "nonce": "1",
+          "y_parity": 0,
+          "r": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "s": "0x2222222222222222222222222222222222222222222222222222222222222222"
+        }
+      },
+      "built": {
+        "type": 4,
+        "to": "0x666666666666666666666666666666666666ffff",
+        "value": "0",
+        "calldata": "0xb61d27f600000000000000000000000000000000000000000000000000000000",
+        "nonce": "3",
+        "gas_limit": "150000",
+        "max_fee_per_gas": "30000000000",
+        "max_priority_fee_per_gas": "1000000000",
+        "authorization_list": [
+          {
+            "chain_id": "11155111",
+            "delegate": "0x444444444444444444444444444444444444dddd",
+            "nonce": "1",
+            "y_parity": 0,
+            "r": "0x1111111111111111111111111111111111111111111111111111111111111111",
+            "s": "0x2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        ]
+      }
+    }
+  },
+  "sponsor_delegation": {
+    "family": "evm",
+    "action": {
+      "kind": "sponsor_delegation",
+      "chain_id": "11155111",
+      "payment": {
+        "mode": "self",
+        "nonce": "4",
+        "gas_limit": "80000",
+        "max_fee_per_gas": "30000000000",
+        "max_priority_fee_per_gas": "1000000000"
+      },
+      "event": {
+        "to": "0x222222222222222222222222222222222222bbbb",
+        "authorization": {
+          "chain_id": "11155111",
+          "delegate": "0x0000000000000000000000000000000000000000",
+          "nonce": "2",
+          "y_parity": 1,
+          "r": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "s": "0x2222222222222222222222222222222222222222222222222222222222222222"
+        }
+      },
+      "built": {
+        "type": 4,
+        "to": "0x222222222222222222222222222222222222bbbb",
+        "value": "0",
+        "calldata": "0x",
+        "nonce": "4",
+        "gas_limit": "80000",
+        "max_fee_per_gas": "30000000000",
+        "max_priority_fee_per_gas": "1000000000",
+        "authorization_list": [
+          {
+            "chain_id": "11155111",
+            "delegate": "0x0000000000000000000000000000000000000000",
+            "nonce": "2",
+            "y_parity": 1,
+            "r": "0x1111111111111111111111111111111111111111111111111111111111111111",
+            "s": "0x2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        ]
+      }
+    }
+  }
+}

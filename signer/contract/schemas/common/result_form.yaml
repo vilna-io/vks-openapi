@@ -1,0 +1,11 @@
+components:
+  schemas:
+    ResultForm:
+      type: string
+      description: >-
+        `transaction`: `raw_tx` is ready to broadcast, `tx_hash` is its hash.
+        `ingredient`: `raw_tx` is the chain-specific encoding of a sponsor's envelope,
+        `tx_hash` is the action's digest.
+      enum:
+        - transaction
+        - ingredient

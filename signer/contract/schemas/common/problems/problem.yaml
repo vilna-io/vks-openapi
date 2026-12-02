@@ -1,0 +1,124 @@
+components:
+  schemas:
+    # The signer's error body: an RFC 9457 Problem+JSON document. One shape
+    # for every status, never a per-route schema — `code` carries the
+    # specifics; the per-status variants add `fields[]` where a request's own
+    # fields explain the failure.
+    #
+    # `code` is a plain string rather than an enum on purpose: the closed
+    # value list belongs to the service's `errorz` registry (one file per
+    # entity), and this contract documents it instead of duplicating it as a
+    # wire constraint. `x-codes` enumerates that whole registry, entity by
+    # entity, in the order the registry's own vocabulary test groups them —
+    # the problem boundary resolves every failure through the one resolver,
+    # so the contract publishes the vocabulary as a whole rather than a
+    # route-by-route filter of it. Machine-readable (build/codes.mjs
+    # generates `oas.ProblemCodes` from it) and still not an enum, so the
+    # list documents without constraining the wire. `detail` never carries
+    # key material, ciphertext, tokens or payloads.
+    Problem:
+      type: object
+      description: >
+        RFC 9457 Problem+JSON for an unclassified or unresolved failure. Every
+        problem this API answers carries `type` as `urn:vks:signer:error:<code>`
+        and `code` as a stable `entity.reason` string enumerated in `x-codes`
+        below; the per-status variants add `fields[]` where a request's own
+        fields explain the failure.
+      x-codes:
+        - request.invalid
+        - auth.unauthorized
+        - auth.forbidden
+        - auth.state_conflict
+        - auth.policy_invalid
+        - auth.password_invalid
+        - user.login_conflict
+        - user.not_found
+        - user.state_invalid
+        - user.owner_protected
+        - signer.name_required
+        - signer.name_invalid
+        - signer.not_found
+        - signer.max_accounts_reached
+        - signer.settings_invalid
+        - pairing.token_malformed
+        - pairing.token_refused
+        - pairing.expired
+        - pairing.not_pending
+        - pairing.already_pending
+        - pairing.already_paired
+        - pairing.hub_unavailable
+        - pairing.hub_relay_mismatch
+        - pairing.hub_identity_mismatch
+        - pairing.hub_key_mismatch
+        - pairing.identity_rejected
+        - enrollment.token_invalid
+        - vault.sort_invalid
+        - vault.not_found
+        - vault.state_invalid
+        - vault.manifest_invalid
+        - vault.not_participant
+        - vault.access_rule_invalid
+        - vault.decision_invalid
+        - vault.decision_conflict
+        - vault.expired
+        - vault.not_invited
+        - vault.immutable_mismatch
+        - vault.account_in_progress
+        - ceremony.stale_attempt
+        - ceremony.expired
+        - ceremony.envelope_replay
+        - ceremony.invalid_envelope
+        - ceremony.native_state_lost
+        - ceremony.public_key_mismatch
+        - ceremony.attestation_invalid
+        - ceremony.identity_mismatch
+        - ceremony.unsupported_protocol
+        - ceremony.aborted
+        - transaction.not_found
+        - transaction.sort_invalid
+        - transaction.decision_invalid
+        - transaction.decision_conflict
+        - transaction.expired
+        - transaction.not_pending
+        - transaction.state_invalid
+        - transaction.immutable_mismatch
+        - transaction.not_approved
+        - transaction.result_superseded
+        - transaction.intent_refused
+        - transaction.chain_gid_unsupported
+        - account.sort_invalid
+        - account.not_found
+        - account.state_invalid
+        - account.suite_unsupported
+        - account.address_format_unsupported
+        - account.attempt_conflict
+        - account.attempt_not_remintable
+        - account.attempt_not_found
+        - account.certificate_conflict
+        - account.material_conflict
+        - account.material_unusable
+        - account.material_key_mismatch
+        - account.immutable_mismatch
+        - account.manifest_invalid
+        - audit.sort_invalid
+        - audit.payload_hash_invalid
+        - storage.failure
+        - backend.failure
+      required: [type, title, status, code, detail]
+      properties:
+        type:
+          type: string
+          format: uri
+          description: "urn:vks:signer:error:<code>."
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 100
+          maximum: 599
+        code:
+          type: string
+        detail:
+          type: string
+        instance:
+          type: string

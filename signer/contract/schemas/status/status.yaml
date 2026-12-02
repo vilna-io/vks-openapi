@@ -1,0 +1,29 @@
+components:
+  schemas:
+    Status:
+      type: object
+      required: [state, signer_id, name, identity_fingerprint, encryption_fingerprint, pairing_state, hub_name, hub_name_status, observed_at]
+      properties:
+        state:
+          $ref: "./api_state.yaml#/components/schemas/APIState"
+        signer_id:
+          type: string
+          format: uuid
+          description: The durable identity of this signer deployment.
+        name:
+          type: string
+          description: The display name this signer announces to a Hub; empty until the manager sets one.
+        identity_fingerprint:
+          $ref: "../common/fingerprint.yaml#/components/schemas/Fingerprint"
+        encryption_fingerprint:
+          $ref: "../common/fingerprint.yaml#/components/schemas/Fingerprint"
+        pairing_state:
+          $ref: "../pairing/hub_pairing_state.yaml#/components/schemas/HubPairingState"
+        hub_name:
+          type: string
+          description: The name the paired Hub currently holds for this signer; empty until the Hub has answered a hello.
+        hub_name_status:
+          $ref: "./hub_name_status.yaml#/components/schemas/HubNameStatus"
+        observed_at:
+          type: string
+          format: date-time

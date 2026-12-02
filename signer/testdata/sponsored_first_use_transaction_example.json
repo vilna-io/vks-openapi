@@ -1,0 +1,42 @@
+{
+  "note": "The account's first sponsored ERC-20 transfer carries a populated authorization hint and two digests: the authorization tuple's digest, then the action's digest. Its result_form is ingredient because a sponsor envelope broadcasts it. IDs, hashes and timestamps are deterministic fixture data, not real values.",
+  "sponsored_first_use": {
+    "transaction_id": "018f5b3a-6b1e-7c53-9c2b-000000000005",
+    "account_id": "018f5b3a-6b1e-7c53-9c2b-000000000002",
+    "kind": "erc20_transfer",
+    "chain_gid": "eip155:11155111",
+    "view": {
+      "family": "evm",
+      "action": {
+        "kind": "erc20_transfer",
+        "chain_id": "11155111",
+        "payment": {
+          "mode": "sponsored",
+          "sponsor": "0x333333333333333333333333333333333333cccc",
+          "delegate_nonce": "0",
+          "authorization": {
+            "delegate": "0x444444444444444444444444444444444444dddd",
+            "account_nonce": "1"
+          }
+        },
+        "event": {
+          "token": "0x111111111111111111111111111111111111aaaa",
+          "to": "0x222222222222222222222222222222222222bbbb",
+          "amount": "10000000"
+        },
+        "built": null
+      }
+    },
+    "result_form": "ingredient",
+    "digests": [
+      "0x6666666666666666666666666666666666666666666666666666666666666666",
+      "0x7777777777777777777777777777777777777777777777777777777777777777"
+    ],
+    "intent_hash": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+    "state": "pending_decision",
+    "received_at": "2026-09-10T12:00:00Z",
+    "expires_at": "2026-09-10T12:05:00Z",
+    "created_at": "2026-09-10T12:00:00Z",
+    "updated_at": "2026-09-10T12:00:00Z"
+  }
+}

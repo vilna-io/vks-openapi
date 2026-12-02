@@ -1,0 +1,10 @@
+components:
+  schemas:
+    ProblemFieldsItem:
+      type: object
+      required: [name, reason]
+      properties:
+        name:
+          type: string
+        reason:
+          type: string

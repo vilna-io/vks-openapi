@@ -1,0 +1,8 @@
+components:
+  responses:
+    notFound:
+      description: The requested local resource does not exist.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "../../schemas/common/problems/not_found_problem.yaml#/components/schemas/NotFoundProblem"

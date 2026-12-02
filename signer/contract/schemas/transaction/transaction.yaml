@@ -1,0 +1,119 @@
+components:
+  schemas:
+    Transaction:
+      type: object
+      description: >
+        One transaction intent presented to this signer's manager. The signer
+        exposes no opaque payload or network parameters: `view` is the typed,
+        chain-specific intent. The intent hash is
+        what the manager (or an auditor) compares against the hub's view, and
+        `digests` are the exact messages the signing plan asks for, in order,
+        so an operator can verify by eye that every signer computed the same
+        ones. `state` is stored locally: `participation_completed` records
+        successful completion of this signer's full local MPC call without a
+        stored final result; `signed` requires a stored final result. Neither
+        asserts broadcast, network confirmation or a known global outcome.
+      required: [transaction_id, account_id, kind, chain_gid, view, result_form, digests, intent_hash, state, received_at, expires_at, created_at, updated_at]
+      properties:
+        transaction_id:
+          type: string
+          format: uuid
+          description: The transaction's id — the caller-minted intent id the hub carries as `transaction_id`.
+        account_id:
+          type: string
+          format: uuid
+          description: The account this transaction signs against.
+        kind:
+          type: string
+          minLength: 1
+          description: >-
+            The action this intent carries, read off the family's own action
+            discriminator (`action.kind` for evm and tron) — a stable string this signer
+            stores, never a closed enum this contract owns. Runtime enforces equality with the view action.
+        chain_gid:
+          type: string
+          minLength: 1
+          description: The CAIP-2 chain gid the intent targets, e.g. `eip155:11155111` for Sepolia.
+        # The nullable view, result_form, and digests share the condition below.
+        # Generated validators do not enforce this cross-field relationship;
+        # callers must check each nullable field directly.
+        view:
+          description: >-
+            The family's typed approval view, computed at announcement time.
+            Null exactly when `state` is `failed` and `failure_code` is `INTENT_INVALID` —
+            the intent was rejected before a view could be computed. A consumer must test `view === null` directly rather
+            than re-deriving the condition from `state` and `failure_code`.
+          oneOf:
+            - $ref: "./transaction_view.yaml#/components/schemas/TransactionView"
+            - type: "null"
+        result_form:
+          description: >-
+            The form of this intent's result once signed, determined together with `view` at
+            announcement time, so it is null under the same one condition:
+            `state` is `failed` and `failure_code` is `INTENT_INVALID`. A
+            consumer must test `result_form === null` directly rather than
+            re-deriving the condition from `state` and `failure_code`.
+          oneOf:
+            - $ref: "../common/result_form.yaml#/components/schemas/ResultForm"
+            - type: "null"
+        digests:
+          type: array
+          minItems: 0
+          items:
+            type: string
+            pattern: "^0x[0-9a-f]{64}$"
+          description: >-
+            The exact messages this intent's signing plan asks for, in
+            order — one for a plain action, two for the first sponsored
+            action (the authorization tuple's digest, then the action's own
+            digest), one per input for Bitcoin. The only values every signer
+            is required to compute identically; shown so an operator can
+            verify that agreement by eye. Empty exactly when `state` is
+            `failed` and `failure_code` is `INTENT_INVALID` — no signing
+            plan exists for an intent refused before View. A consumer must
+            test whether `digests` is empty directly rather than
+            re-deriving the condition from `state` and `failure_code`.
+        intent_hash:
+          $ref: "../common/hash.yaml#/components/schemas/Hash"
+          description: The intent's canonical hash — the value compared against the hub's `intent_hash`.
+        state:
+          $ref: "./transaction_state.yaml#/components/schemas/TransactionState"
+        decision:
+          $ref: "./transaction_decision.yaml#/components/schemas/TransactionDecision"
+        decision_source:
+          $ref: "../common/decision_source.yaml#/components/schemas/DecisionSource"
+        decision_artifact_hash:
+          $ref: "../common/hash.yaml#/components/schemas/Hash"
+        signing_attempt_id:
+          type: string
+          format: uuid
+          description: The hub-minted ceremony attempt this signing session runs under. Absent before `signing`.
+        transaction_hash:
+          $ref: "./transaction_hash.yaml#/components/schemas/TransactionHash"
+          description: Absent for resultless `participation_completed`; never synthesized from local participation.
+        result_payload_hash:
+          $ref: "../common/hash.yaml#/components/schemas/Hash"
+          description: Hash of the stored final result; absent for resultless `participation_completed`.
+        failure_code:
+          type: string
+          minLength: 1
+        failure_detail:
+          type: string
+          minLength: 1
+        received_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+          description: End of the intent's window; a decision landing after it leaves the transaction `expired`.
+        decided_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+          description: The recorded transaction update time, including local participation completion. Reading the transaction does not change this timestamp.

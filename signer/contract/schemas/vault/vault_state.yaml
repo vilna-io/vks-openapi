@@ -1,0 +1,15 @@
+components:
+  schemas:
+    VaultState:
+      type: string
+      description: >
+        The signer-local lifecycle of one incoming vault invitation. The signer
+        sees a vault only when its hub sends the invitation, and its own accept
+        or reject is the only transition it ever drives; everything after
+        `accepted` is ceremony progress the accounts list carries instead.
+      enum: [invited, accepted, rejected, expired]
+      x-enumDescriptions:
+        invited: The hub's invitation arrived and waits on this manager's decision.
+        accepted: This signer accepted the vault manifest and holds its shares.
+        rejected: This signer rejected the vault manifest.
+        expired: The acceptance window closed before a decision landed.

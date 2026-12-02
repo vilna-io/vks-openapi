@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+script_dir=$(CDPATH='' cd -- "$(dirname "$0")" && pwd -P)
+root=$(CDPATH='' cd -- "$script_dir/../.." && pwd -P)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+package_dirs="$tmp/package-dirs"
+
+find "$root" -type f -name '*_test.go' -exec dirname {} \; | sort -u >"$package_dirs"
+missing=0
+while IFS= read -r package_dir; do
+  [ -n "$package_dir" ] || continue
+  if ! grep -sqE 'goleak\.VerifyTestMain' "$package_dir"/*_test.go; then
+    printf 'missing goleak barrier: %s\n' "$package_dir" >&2
+    missing=1
+  fi
+done <"$package_dirs"
+exit "$missing"

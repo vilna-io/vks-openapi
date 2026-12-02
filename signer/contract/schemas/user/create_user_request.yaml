@@ -1,0 +1,13 @@
+components:
+    schemas:
+        CreateUserRequest:
+            additionalProperties: false
+            properties:
+                confirmation:
+                    $ref: ../auth/confirmation.yaml#/components/schemas/Confirmation
+                login:
+                    $ref: ../auth/login.yaml#/components/schemas/Login
+            required:
+                - login
+                - confirmation
+            type: object

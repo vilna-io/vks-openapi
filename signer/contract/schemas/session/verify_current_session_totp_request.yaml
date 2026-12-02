@@ -1,0 +1,10 @@
+components:
+    schemas:
+        VerifyCurrentSessionTOTPRequest:
+            additionalProperties: false
+            properties:
+                code:
+                    $ref: ../auth/totp_code.yaml#/components/schemas/TOTPCode
+            required:
+                - code
+            type: object

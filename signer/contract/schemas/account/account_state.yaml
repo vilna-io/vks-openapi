@@ -1,0 +1,11 @@
+components:
+  schemas:
+    AccountState:
+      type: string
+      description: >
+        The signer-local lifecycle of an account of an accepted vault.
+      enum: [provisioning, active, failed]
+      x-enumDescriptions:
+        provisioning: The account's ceremonies have not converged on a certified key yet.
+        active: The signer holds its shares of a certified, address-bearing key.
+        failed: Provisioning failed terminally; `failure_code` names why.

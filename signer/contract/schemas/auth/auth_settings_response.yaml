@@ -1,0 +1,9 @@
+components:
+    schemas:
+        AuthSettingsResponse:
+            properties:
+                item:
+                    $ref: auth_settings.yaml#/components/schemas/AuthSettings
+            required:
+                - item
+            type: object

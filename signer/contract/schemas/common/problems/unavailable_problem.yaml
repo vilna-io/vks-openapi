@@ -1,0 +1,13 @@
+components:
+  schemas:
+    UnavailableProblem:
+      type: object
+      description: Kind Unavailable, returned with HTTP 503.
+      required: [type, title, status, code, detail]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer, minimum: 100, maximum: 599 }
+        code: { type: string }
+        detail: { type: string }
+        instance: { type: string }

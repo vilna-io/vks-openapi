@@ -1,0 +1,77 @@
+get:
+    description: 'Access: authenticated owner. Includes pending, active and deleted users; no role/status filters. Default -created_at; stable user_id tie-breaker.'
+    operationId: listUsers
+    parameters:
+        - $ref: ../../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity
+        - $ref: ../../parameters/query/limit.yaml#/components/parameters/limit
+        - $ref: ../../parameters/query/page.yaml#/components/parameters/page
+        - $ref: ../../parameters/query/sort.yaml#/components/parameters/userSort
+    responses:
+        "200":
+            content:
+                application/json:
+                    schema:
+                        $ref: ../../schemas/user/list_users_response.yaml#/components/schemas/ListUsersResponse
+            description: Successful operation.
+        "400":
+            $ref: ../../responses/problems/invalid_request.yaml#/components/responses/invalidRequest
+        "401":
+            $ref: ../../responses/problems/unauthorized.yaml#/components/responses/unauthorized
+        "403":
+            $ref: ../../responses/problems/forbidden.yaml#/components/responses/forbidden
+        "404":
+            $ref: ../../responses/problems/not_found.yaml#/components/responses/notFound
+        "409":
+            $ref: ../../responses/problems/conflict.yaml#/components/responses/conflict
+        "422":
+            $ref: ../../responses/problems/precondition.yaml#/components/responses/precondition
+        "503":
+            $ref: ../../responses/problems/unavailable.yaml#/components/responses/unavailable
+        default:
+            $ref: ../../responses/problems/problem.yaml#/components/responses/problem
+    summary: List users
+    tags:
+        - local-auth
+post:
+    description: 'Access: authenticated owner. Always creates pending operator. Lowercase login unique among nondeleted users; duplicate returns 409 user.login_conflict. No role, status or user_id injection. Lost issuance response cannot be replayed: inspect user then explicitly reset access.'
+    operationId: createUser
+    parameters:
+        - $ref: ../../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity
+    requestBody:
+        content:
+            application/json:
+                schema:
+                    $ref: ../../schemas/user/create_user_request.yaml#/components/schemas/CreateUserRequest
+        required: true
+    responses:
+        "201":
+            content:
+                application/json:
+                    schema:
+                        $ref: ../../schemas/user/user_credentials_issued_response.yaml#/components/schemas/UserCredentialsIssuedResponse
+            description: Successful operation.
+            headers:
+                Cache-Control:
+                    description: Secrets are available only at issuance.
+                    required: true
+                    schema:
+                        $ref: ../../schemas/auth/issuance_cache_control.yaml#/components/schemas/IssuanceCacheControl
+        "400":
+            $ref: ../../responses/problems/invalid_request.yaml#/components/responses/invalidRequest
+        "401":
+            $ref: ../../responses/problems/unauthorized.yaml#/components/responses/unauthorized
+        "403":
+            $ref: ../../responses/problems/forbidden.yaml#/components/responses/forbidden
+        "404":
+            $ref: ../../responses/problems/not_found.yaml#/components/responses/notFound
+        "409":
+            $ref: ../../responses/problems/conflict.yaml#/components/responses/conflict
+        "422":
+            $ref: ../../responses/problems/precondition.yaml#/components/responses/precondition
+        "503":
+            $ref: ../../responses/problems/unavailable.yaml#/components/responses/unavailable
+        default:
+            $ref: ../../responses/problems/problem.yaml#/components/responses/problem
+    summary: Create user
+    tags:
+        - local-auth

@@ -1,0 +1,6 @@
+components:
+  schemas:
+    TransactionHash:
+      type: string
+      minLength: 1
+      description: A non-empty chain-specific transaction identifier, opaque to the signer API.

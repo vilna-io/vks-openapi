@@ -1,0 +1,14 @@
+components:
+  schemas:
+    AuditActor:
+      description: Owner-only attribution, excluded from canonical bytes and hashes. Historical unknown attribution never invents a user identity.
+      discriminator:
+        propertyName: kind
+        mapping:
+          human: human_audit_actor.yaml#/components/schemas/HumanAuditActor
+          system: system_audit_actor.yaml#/components/schemas/SystemAuditActor
+          historical_unknown: historical_unknown_audit_actor.yaml#/components/schemas/HistoricalUnknownAuditActor
+      oneOf:
+        - $ref: human_audit_actor.yaml#/components/schemas/HumanAuditActor
+        - $ref: system_audit_actor.yaml#/components/schemas/SystemAuditActor
+        - $ref: historical_unknown_audit_actor.yaml#/components/schemas/HistoricalUnknownAuditActor

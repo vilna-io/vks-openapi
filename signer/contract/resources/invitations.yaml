@@ -1,0 +1,27 @@
+get:
+  operationId: listInvitations
+  summary: List invitations
+  description: "List incoming vault invitations with typed pagination and stable ordering. Access: authenticated owner only. Operator and limited sessions forbidden."
+  tags: [invitation]
+  parameters:
+    - $ref: "../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
+    - $ref: "../parameters/query/limit.yaml#/components/parameters/limit"
+    - $ref: "../parameters/query/page.yaml#/components/parameters/page"
+    - $ref: "../parameters/query/sort.yaml#/components/parameters/invitationSort"
+  responses:
+    "401":
+      $ref: "../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
+    "403":
+      $ref: "../responses/problems/forbidden.yaml#/components/responses/forbidden"
+    "200":
+      description: The page of invitations.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/vault/list_invitations_response.yaml#/components/schemas/ListInvitationsResponse"
+    "400":
+      $ref: "../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
+    "503":
+      $ref: "../responses/problems/unavailable.yaml#/components/responses/unavailable"
+    default:
+      $ref: "../responses/problems/problem.yaml#/components/responses/problem"

@@ -1,0 +1,9 @@
+components:
+    schemas:
+        TOTPSetupResponse:
+            properties:
+                item:
+                    $ref: totp_setup.yaml#/components/schemas/TOTPSetup
+            required:
+                - item
+            type: object

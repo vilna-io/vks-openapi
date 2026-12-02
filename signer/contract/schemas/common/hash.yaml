@@ -1,0 +1,6 @@
+components:
+  schemas:
+    Hash:
+      type: string
+      pattern: "^sha256:[0-9a-f]{64}$"
+      description: A domain-separated SHA-256 digest formatted as "sha256:" plus lowercase hexadecimal.

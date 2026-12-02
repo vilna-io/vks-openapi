@@ -1,0 +1,8 @@
+components:
+  schemas:
+    BeginHubPairingResponse:
+      type: object
+      required: [item]
+      properties:
+        item:
+          $ref: "./pending_hub_pairing.yaml#/components/schemas/PendingHubPairing"

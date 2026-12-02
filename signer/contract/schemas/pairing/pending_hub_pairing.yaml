@@ -1,0 +1,28 @@
+components:
+  schemas:
+    PendingHubPairing:
+      type: object
+      required: [state, hub_id, identity_public_key, identity_fingerprint, challenge, endpoint, expires_at]
+      properties:
+        state:
+          type: string
+          enum: [pending_confirmation]
+        hub_id:
+          type: string
+          format: uuid
+        identity_public_key:
+          type: string
+          format: byte
+          description: The verified Hub identity public key, safe for manager comparison.
+        identity_fingerprint:
+          $ref: "../common/fingerprint.yaml#/components/schemas/Fingerprint"
+        challenge:
+          $ref: "./enrollment_challenge.yaml#/components/schemas/EnrollmentChallenge"
+        endpoint:
+          type: string
+          format: uri
+          description: The verified Hub endpoint proposed by the enrollment exchange.
+        expires_at:
+          type: string
+          format: date-time
+          description: The pending enrollment expiry after which the manager must begin again.

@@ -1,0 +1,10 @@
+components:
+  parameters:
+    AccountId:
+      name: account_id
+      in: path
+      required: true
+      description: The account's id.
+      schema:
+        type: string
+        format: uuid

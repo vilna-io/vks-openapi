@@ -1,0 +1,111 @@
+openapi: 3.1.0
+info:
+  title: VKS Signer API (Internal)
+  license:
+    name: Apache 2.0
+    identifier: Apache-2.0
+  version: 0.0.0-dev
+  description: >
+    Internal signer manager contract used to generate the Go HTTP server. It exposes local
+    status, settings, singleton Hub pairing, vault invitations, vault and account
+    projections, transaction decisions, and audit events with local bearer authentication.
+servers:
+  - url: http://signer
+    description: Internal signer API endpoint before the runtime `/v1` mount.
+security:
+  - Auth: []
+components:
+  securitySchemes:
+    Auth:
+      type: http
+      scheme: bearer
+tags:
+  - name: local-auth
+    description: Local sessions, personal credentials, users and authentication policy.
+  - name: status
+    description: Local signer readiness and operational status.
+  - name: settings
+    description: Local manager-set settings, including the display name announced to a Hub.
+  - name: hub-pairing
+    description: The singleton verified relationship between this signer and one Hub.
+  - name: invitation
+    description: Incoming vault invitations and local manager decisions.
+  - name: vault
+    description: Read-only projections of vaults this signer holds a share in.
+  - name: account
+    description: Read-only projections of accounts this signer holds shares for.
+  - name: transaction
+    description: Incoming transaction intents and local manager decisions.
+  - name: audit-event
+    description: Append-only local audit evidence.
+paths:
+  /status:
+    $ref: "./resources/status.yaml"
+  /settings:
+    $ref: "./resources/settings.yaml"
+  /settings/rpc-sources:
+    $ref: "./resources/settings_rpc_sources.yaml"
+  /settings/rpc-sources/{chain_gid}:
+    $ref: "./resources/settings_rpc_sources_chain_gid.yaml"
+  /hub-pairing:
+    $ref: "./resources/hub-pairing/index.yaml"
+  /hub-pairing/actions/begin:
+    $ref: "./resources/hub-pairing/actions/begin.yaml"
+  /hub-pairing/actions/confirm:
+    $ref: "./resources/hub-pairing/actions/confirm.yaml"
+  /hub-pairing/actions/cancel:
+    $ref: "./resources/hub-pairing/actions/cancel.yaml"
+  /invitations:
+    $ref: "./resources/invitations.yaml"
+  /invitations/{invitation_id}:
+    $ref: "./resources/invitations_invitation_id.yaml"
+  /invitations/{invitation_id}/actions/accept:
+    $ref: "./resources/invitations_invitation_id_actions_accept.yaml"
+  /invitations/{invitation_id}/actions/reject:
+    $ref: "./resources/invitations_invitation_id_actions_reject.yaml"
+  /vaults:
+    $ref: "./resources/vaults.yaml"
+  /vaults/{vault_id}:
+    $ref: "./resources/vaults_vault_id.yaml"
+  /accounts:
+    $ref: "./resources/accounts.yaml"
+  /accounts/{account_id}:
+    $ref: "./resources/accounts_account_id.yaml"
+  /transactions:
+    $ref: "./resources/transactions.yaml"
+  /transactions/{transaction_id}:
+    $ref: "./resources/transactions_transaction_id.yaml"
+  /transactions/{transaction_id}/context:
+    $ref: "./resources/transactions_transaction_id_context.yaml"
+  /transactions/{transaction_id}/actions/approve:
+    $ref: "./resources/transactions_transaction_id_actions_approve.yaml"
+  /transactions/{transaction_id}/actions/reject:
+    $ref: "./resources/transactions_transaction_id_actions_reject.yaml"
+  /audit-events:
+    $ref: "./resources/audit-events/index.yaml"
+  /sessions:
+    $ref: "./resources/sessions/index.yaml"
+  /sessions/current:
+    $ref: "./resources/sessions/current/index.yaml"
+  /sessions/current/actions/verify-totp:
+    $ref: "./resources/sessions/current/actions/verify-totp.yaml"
+  /sessions/current/actions/activate:
+    $ref: "./resources/sessions/current/actions/activate.yaml"
+  /me/totp/setup:
+    $ref: "./resources/me/totp/setup/index.yaml"
+  /me/totp/setup/actions/confirm:
+    $ref: "./resources/me/totp/setup/actions/confirm.yaml"
+  /me/totp/actions/disable:
+    $ref: "./resources/me/totp/actions/disable.yaml"
+  /me/actions/change-password:
+    $ref: "./resources/me/actions/change-password.yaml"
+  /users:
+    $ref: "./resources/users/index.yaml"
+  /users/{user_id}:
+    $ref: "./resources/users/by_id/index.yaml"
+  /users/{user_id}/actions/reset-access:
+    $ref: "./resources/users/by_id/actions/reset-access.yaml"
+  /users/{user_id}/actions/delete:
+    $ref: "./resources/users/by_id/actions/delete.yaml"
+  /auth-settings:
+    $ref: "./resources/auth-settings/index.yaml"

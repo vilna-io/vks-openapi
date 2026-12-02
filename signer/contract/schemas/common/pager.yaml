@@ -1,0 +1,26 @@
+components:
+  schemas:
+    Pager:
+      type: object
+      required: [limit, page, order_by, desc, total, total_pages]
+      properties:
+        limit:
+          type: integer
+          format: int64
+          minimum: 1
+        page:
+          type: integer
+          format: int64
+          minimum: 1
+        order_by:
+          type: string
+        desc:
+          type: boolean
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+        total_pages:
+          type: integer
+          format: int64
+          minimum: 1

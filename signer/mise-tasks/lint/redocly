@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+script_dir=$(CDPATH='' cd -- "$(dirname "$0")" && pwd -P)
+root=$(CDPATH='' cd -- "$script_dir/../.." && pwd -P)
+
+format=codeframe
+[ -n "${GITHUB_ACTIONS:-}" ] && format=github-actions
+(
+  cd "$root"
+  redocly lint internal public --format="$format"
+)

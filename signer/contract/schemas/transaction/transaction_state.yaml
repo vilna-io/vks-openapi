@@ -1,0 +1,17 @@
+components:
+  schemas:
+    TransactionState:
+      type: string
+      description: >-
+        The persisted signer-local lifecycle of one incoming transaction intent.
+        No state asserts broadcast, network confirmation or a known global outcome.
+      enum: [pending_decision, approved, rejected, signing, participation_completed, signed, failed, expired]
+      x-enumDescriptions:
+        pending_decision: The intent arrived and waits on this manager's decision.
+        approved: This signer approved the intent; signing has not begun.
+        rejected: This signer rejected the intent.
+        signing: This signer's local MPC work for this intent is ongoing.
+        participation_completed: This signer successfully completed its full local MPC call without storing a final result; sending an individual message is insufficient.
+        signed: This signer has stored the final signing result for this intent.
+        failed: Approval or signing failed terminally; `failure_code` names why.
+        expired: The intent's window closed before the flow completed.

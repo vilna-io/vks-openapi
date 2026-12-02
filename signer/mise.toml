@@ -1,0 +1,53 @@
+[tools]
+go = "1.27.4"
+node = "26.14.0"
+"npm:@redocly/cli" = "2.86.0"
+"go:github.com/oasdiff/oasdiff" = "1.41.0"
+"go:golang.org/x/exp/cmd/gorelease" = "0.0.0-20261201173642-769317750722"
+
+[settings]
+lockfile = true
+
+[tasks."lint:redocly"]
+run = "./mise-tasks/lint/redocly"
+
+[tasks."lint:goleak"]
+run = "./mise-tasks/lint/goleak"
+
+[tasks."lint:go"]
+run = "./mise-tasks/lint/go"
+
+[tasks.lint]
+description = "Lint both surfaces, require the leak-test barrier, and keep the Go clean"
+depends = ["lint:redocly", "lint:goleak", "lint:go"]
+
+[tasks.bundle]
+description = "Bundle both surfaces and stamp the contract version into each"
+run = "./mise-tasks/bundle"
+
+[tasks.generate]
+description = "Bundle, then generate the Go server package from the internal surface"
+alias = "gen"
+depends = ["bundle"]
+run = "./mise-tasks/generate"
+
+[tasks.verify]
+description = "Regenerate in isolation and compare generated artifacts"
+run = "./mise-tasks/verify"
+
+[tasks.test]
+description = "Run static source, bundle, generated-interface, and task contract tests"
+run = "go test ./... -count=1"
+
+[tasks."version:gate"]
+description = "Compare the published surface against a base ref and police the version bump"
+usage = 'arg "[base]" help="git ref to compare against; default latest release tag or initial commit"'
+run = '''
+set -eu
+exec ../mise-tasks/version-gate signer "${usage_base:-${BASELINE_REF:-}}"
+'''
+
+[tasks.check]
+description = "Verify artifacts before running the remaining product gates serially"
+depends = ["verify"]
+run = "./mise-tasks/check-after-verify"

@@ -1,0 +1,15 @@
+components:
+    schemas:
+        TOTPConfirmation:
+            additionalProperties: false
+            properties:
+                code:
+                    $ref: totp_code.yaml#/components/schemas/TOTPCode
+                kind:
+                    enum:
+                        - totp
+                    type: string
+            required:
+                - kind
+                - code
+            type: object

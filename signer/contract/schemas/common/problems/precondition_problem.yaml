@@ -1,0 +1,17 @@
+components:
+  schemas:
+    PreconditionProblem:
+      type: object
+      description: Kind Precondition, returned with HTTP 422.
+      required: [type, title, status, code, detail]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer, minimum: 100, maximum: 599 }
+        code: { type: string }
+        detail: { type: string }
+        instance: { type: string }
+        fields:
+          type: array
+          items:
+            $ref: "./problem_fields_item.yaml#/components/schemas/ProblemFieldsItem"

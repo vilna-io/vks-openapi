@@ -1,0 +1,13 @@
+components:
+  schemas:
+    BeginHubPairingRequest:
+      type: object
+      additionalProperties: false
+      required: [enrollment_token]
+      properties:
+        enrollment_token:
+          type: string
+          minLength: 1
+          maxLength: 4096
+          writeOnly: true
+          description: A short-lived single-use Hub enrollment token held only for the pending pairing attempt.

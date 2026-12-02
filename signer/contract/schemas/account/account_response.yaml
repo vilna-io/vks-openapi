@@ -1,0 +1,8 @@
+components:
+  schemas:
+    AccountResponse:
+      type: object
+      required: [item]
+      properties:
+        item:
+          $ref: "./account.yaml#/components/schemas/Account"

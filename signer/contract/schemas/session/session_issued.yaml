@@ -1,0 +1,13 @@
+components:
+    schemas:
+        SessionIssued:
+            properties:
+                session:
+                    $ref: session.yaml#/components/schemas/Session
+                token:
+                    description: Opaque bearer from 32 random bytes, base64url without padding; issuance only.
+                    type: string
+            required:
+                - token
+                - session
+            type: object

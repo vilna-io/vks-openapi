@@ -1,0 +1,16 @@
+components:
+  schemas:
+    ListInvitationsResponse:
+      type: object
+      description: >
+        One page of open invitations — vaults in state `invited`, the only
+        state this route lists. Accepted, rejected and expired vaults live on
+        `GET /vaults`, not here.
+      required: [items, pager]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "./vault.yaml#/components/schemas/Vault"
+        pager:
+          $ref: "../common/pager.yaml#/components/schemas/Pager"

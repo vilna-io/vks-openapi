@@ -1,0 +1,20 @@
+post:
+  operationId: cancelHubPairing
+  summary: Cancel Hub pairing
+  description: "Discard any pending Hub pairing without changing an already committed pairing. Access: authenticated owner only. No additional factor required. Operator and limited sessions forbidden."
+  tags: [hub-pairing]
+  parameters:
+    - $ref: "../../../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
+  responses:
+    "401":
+      $ref: "../../../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
+    "403":
+      $ref: "../../../responses/problems/forbidden.yaml#/components/responses/forbidden"
+    "204":
+      description: Any pending Hub pairing was discarded.
+    "400":
+      $ref: "../../../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
+    "503":
+      $ref: "../../../responses/problems/unavailable.yaml#/components/responses/unavailable"
+    default:
+      $ref: "../../../responses/problems/problem.yaml#/components/responses/problem"

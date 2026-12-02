@@ -1,0 +1,8 @@
+components:
+    schemas:
+        TOTPPolicy:
+            enum:
+                - disabled
+                - optional
+                - required
+            type: string

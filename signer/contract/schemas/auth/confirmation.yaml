@@ -1,0 +1,11 @@
+components:
+    schemas:
+        Confirmation:
+            discriminator:
+                mapping:
+                    password: password_confirmation.yaml#/components/schemas/PasswordConfirmation
+                    totp: totp_confirmation.yaml#/components/schemas/TOTPConfirmation
+                propertyName: kind
+            oneOf:
+                - $ref: password_confirmation.yaml#/components/schemas/PasswordConfirmation
+                - $ref: totp_confirmation.yaml#/components/schemas/TOTPConfirmation

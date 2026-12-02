@@ -1,0 +1,68 @@
+get:
+  operationId: getSettings
+  summary: Get settings
+  description: >
+    Access: authenticated owner only. No additional factor required. Operator and limited sessions forbidden.
+    Read the local settings the manager sets before this signer pairs with a Hub. Answers
+    404 until settings have been written once: before that the resource does not exist.
+    The name is its own absence: `name` stays absent until the manager sets it (a `PUT`
+    carrying only `max_accounts` creates nameless settings), and while it is absent
+    POST /hub-pairing/actions/begin answers 422 with code `signer.name_required`.
+  tags: [settings]
+  parameters:
+    - $ref: "../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
+  responses:
+    "400":
+      $ref: "../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
+    "401":
+      $ref: "../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
+    "403":
+      $ref: "../responses/problems/forbidden.yaml#/components/responses/forbidden"
+    "200":
+      description: The current settings.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/settings/settings_response.yaml#/components/schemas/SettingsResponse"
+    "404":
+      $ref: "../responses/problems/not_found.yaml#/components/responses/notFound"
+    "503":
+      $ref: "../responses/problems/unavailable.yaml#/components/responses/unavailable"
+    default:
+      $ref: "../responses/problems/problem.yaml#/components/responses/problem"
+put:
+  operationId: updateSettings
+  summary: Update settings
+  description: >
+    Access: authenticated owner only. No additional factor required. Operator and limited sessions forbidden.
+    Write the local settings: the display name this signer announces to a Hub, and the most accounts it will hold shares for. The update is partial —
+    only the fields present are written, an empty object answers 400, and the response
+    always carries the whole stored settings. The Hub holds the name unique
+    case-insensitively but never decides anything on it, and never blocks pairing or a
+    session over it; replacing the name re-announces it on the next hello.
+  tags: [settings]
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../schemas/settings/update_settings_request.yaml#/components/schemas/UpdateSettingsRequest"
+  parameters:
+    - $ref: "../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
+  responses:
+    "401":
+      $ref: "../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
+    "403":
+      $ref: "../responses/problems/forbidden.yaml#/components/responses/forbidden"
+    "200":
+      description: The stored settings after the update.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/settings/settings_response.yaml#/components/schemas/SettingsResponse"
+    "400":
+      $ref: "../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
+    "503":
+      $ref: "../responses/problems/unavailable.yaml#/components/responses/unavailable"
+    default:
+      $ref: "../responses/problems/problem.yaml#/components/responses/problem"

@@ -1,0 +1,24 @@
+get:
+  operationId: getHubPairing
+  summary: Get Hub pairing
+  description: "Read the singleton Hub pairing state and its safe verified public projection. Access: authenticated owner only. No additional factor required. Operator and limited sessions forbidden."
+  tags: [hub-pairing]
+  parameters:
+    - $ref: "../../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
+  responses:
+    "401":
+      $ref: "../../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
+    "403":
+      $ref: "../../responses/problems/forbidden.yaml#/components/responses/forbidden"
+    "200":
+      description: The current Hub pairing projection.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas/pairing/hub_pairing_response.yaml#/components/schemas/HubPairingResponse"
+    "400":
+      $ref: "../../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
+    "503":
+      $ref: "../../responses/problems/unavailable.yaml#/components/responses/unavailable"
+    default:
+      $ref: "../../responses/problems/problem.yaml#/components/responses/problem"

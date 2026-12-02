@@ -1,0 +1,8 @@
+components:
+    schemas:
+        UserStatus:
+            enum:
+                - pending
+                - active
+                - deleted
+            type: string

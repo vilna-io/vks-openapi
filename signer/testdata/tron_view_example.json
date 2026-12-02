@@ -1,0 +1,124 @@
+{
+  "note": "Signer-computed Tron approval facts; deterministic fixtures, not execution outcomes.",
+  "transfer": {
+    "family": "tron",
+    "expiration_unix_ms": 1757404800000,
+    "network": "Nile (tron:3448148188)",
+    "action": {
+      "kind": "transfer",
+      "to": "TJdhciHfT8rDTttqDAwA9cinMaxm1JkvNw",
+      "amount": "10000000",
+      "fee_limit": "1000000"
+    },
+    "ref_block_bytes": "1234",
+    "ref_block_hash": "0011223344556677",
+    "timestamp_unix_ms": 1757404740000
+  },
+  "trc20_transfer": {
+    "family": "tron",
+    "expiration_unix_ms": 1757404800000,
+    "network": "Nile (tron:3448148188)",
+    "action": {
+      "kind": "trc20_transfer",
+      "token": "TLa2f6VPqDgRE67v1736s7bJ8Ray5wYjU7",
+      "to": "TJdhciHfT8rDTttqDAwA9cinMaxm1JkvNw",
+      "amount": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "fee_limit": "100000000"
+    },
+    "ref_block_bytes": "1234",
+    "ref_block_hash": "0011223344556677",
+    "timestamp_unix_ms": 1757404740000
+  },
+  "account_create": {
+    "family": "tron",
+    "expiration_unix_ms": 1757404800000,
+    "network": "Nile (tron:3448148188)",
+    "action": {
+      "kind": "account_create",
+      "to": "TJdhciHfT8rDTttqDAwA9cinMaxm1JkvNw"
+    },
+    "ref_block_bytes": "1234",
+    "ref_block_hash": "0011223344556677",
+    "timestamp_unix_ms": 1757404740000
+  },
+  "stake": {
+    "family": "tron",
+    "expiration_unix_ms": 1757404800000,
+    "network": "Nile (tron:3448148188)",
+    "action": {
+      "kind": "stake",
+      "resource": "energy",
+      "amount": "9223372036854775807"
+    },
+    "ref_block_bytes": "1234",
+    "ref_block_hash": "0011223344556677",
+    "timestamp_unix_ms": 1757404740000
+  },
+  "delegate_resource": {
+    "family": "tron",
+    "expiration_unix_ms": 1757404800000,
+    "network": "Nile (tron:3448148188)",
+    "action": {
+      "kind": "delegate_resource",
+      "to": "TJdhciHfT8rDTttqDAwA9cinMaxm1JkvNw",
+      "resource": "bandwidth",
+      "amount": "1000000"
+    },
+    "ref_block_bytes": "1234",
+    "ref_block_hash": "0011223344556677",
+    "timestamp_unix_ms": 1757404740000
+  },
+  "undelegate_resource": {
+    "family": "tron",
+    "expiration_unix_ms": 1757404800000,
+    "network": "Nile (tron:3448148188)",
+    "action": {
+      "kind": "undelegate_resource",
+      "to": "TJdhciHfT8rDTttqDAwA9cinMaxm1JkvNw",
+      "resource": "energy",
+      "amount": "1000000"
+    },
+    "ref_block_bytes": "1234",
+    "ref_block_hash": "0011223344556677",
+    "timestamp_unix_ms": 1757404740000
+  },
+  "unstake": {
+    "family": "tron",
+    "expiration_unix_ms": 1757404800000,
+    "network": "Nile (tron:3448148188)",
+    "action": {
+      "kind": "unstake",
+      "resource": "bandwidth",
+      "amount": "1000000"
+    },
+    "ref_block_bytes": "1234",
+    "ref_block_hash": "0011223344556677",
+    "timestamp_unix_ms": 1757404740000
+  },
+  "withdraw_unstaked": {
+    "family": "tron",
+    "expiration_unix_ms": 1757404800000,
+    "network": "Nile (tron:3448148188)",
+    "action": {
+      "kind": "withdraw_unstaked"
+    },
+    "ref_block_bytes": "1234",
+    "ref_block_hash": "0011223344556677",
+    "timestamp_unix_ms": 1757404740000
+  },
+  "contract_call": {
+    "family": "tron",
+    "expiration_unix_ms": 1757404800000,
+    "network": "Nile (tron:3448148188)",
+    "action": {
+      "kind": "contract_call",
+      "to": "TJdhciHfT8rDTttqDAwA9cinMaxm1JkvNw",
+      "value": "0",
+      "data": "0x",
+      "fee_limit": "150000000"
+    },
+    "ref_block_bytes": "1234",
+    "ref_block_hash": "0011223344556677",
+    "timestamp_unix_ms": 1757404740000
+  }
+}

@@ -1,0 +1,19 @@
+components:
+    schemas:
+        TOTPSetup:
+            properties:
+                expires_at:
+                    format: date-time
+                    type: string
+                otpauth_uri:
+                    description: The setup secret is exposed only through this otpauth URI, which clients can render as a QR code.
+                    format: uri
+                    type: string
+                setup_id:
+                    format: uuid
+                    type: string
+            required:
+                - setup_id
+                - otpauth_uri
+                - expires_at
+            type: object

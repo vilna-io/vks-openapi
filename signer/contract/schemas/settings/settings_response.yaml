@@ -1,0 +1,8 @@
+components:
+  schemas:
+    SettingsResponse:
+      type: object
+      required: [item]
+      properties:
+        item:
+          $ref: "./settings.yaml#/components/schemas/Settings"

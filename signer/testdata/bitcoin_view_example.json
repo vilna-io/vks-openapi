@@ -1,0 +1,81 @@
+{
+  "note": "Ordered technical facts for both Bitcoin kinds; creator-supplied input amounts are not network verification.",
+  "transfer": {
+    "family": "bitcoin",
+    "network": "testnet4 (bip122:00000000da84f2bafbbc53dee25a72ae)",
+    "action": {
+      "inputs": [
+        {
+          "txid": "2fd86fb5aa7c1f2e3d4c5b6a798877665544332211009988776655443322110f",
+          "vout": 0,
+          "amount": "150000",
+          "script_pubkey": "0014212a45c78f3ff88d4aa9494104093d82e7e99dfb",
+          "sequence": 4294967295
+        },
+        {
+          "txid": "64c433f2bb8d2e3f4a5b6c7d8e9f00112233445566778899aabbccddeeff5ec2",
+          "vout": 1,
+          "amount": "40000",
+          "script_pubkey": "0014212a45c78f3ff88d4aa9494104093d82e7e99dfb",
+          "sequence": 4294967295
+        }
+      ],
+      "outputs": [
+        {
+          "address": "2NC9pnWmkhhcj1HnpTKngNijWJrewecW1eo",
+          "amount": "120000",
+          "script_pubkey": "a914d2b84bba97ad418a5e67e9abc798a381c10a04fb87"
+        },
+        {
+          "address": "tb1qyy4yt8renlc35648f9yzpy7c9ul5emlve8q7zf",
+          "amount": "69700",
+          "script_pubkey": "0014212a45c78f3ff88d4aa9494104093d82e7e99dfb"
+        }
+      ],
+      "fee": "300",
+      "vsize": 208,
+      "kind": "transfer",
+      "version": 2,
+      "lock_time": 0
+    }
+  },
+  "transaction": {
+    "family": "bitcoin",
+    "network": "testnet4 (bip122:00000000da84f2bafbbc53dee25a72ae)",
+    "action": {
+      "inputs": [
+        {
+          "txid": "2fd86fb5aa7c1f2e3d4c5b6a798877665544332211009988776655443322110f",
+          "vout": 0,
+          "amount": "150000",
+          "script_pubkey": "0014212a45c78f3ff88d4aa9494104093d82e7e99dfb",
+          "sequence": 4294967295
+        },
+        {
+          "txid": "64c433f2bb8d2e3f4a5b6c7d8e9f00112233445566778899aabbccddeeff5ec2",
+          "vout": 1,
+          "amount": "40000",
+          "script_pubkey": "0014212a45c78f3ff88d4aa9494104093d82e7e99dfb",
+          "sequence": 4294967295
+        }
+      ],
+      "outputs": [
+        {
+          "address": "2NC9pnWmkhhcj1HnpTKngNijWJrewecW1eo",
+          "amount": "120000",
+          "script_pubkey": "a914d2b84bba97ad418a5e67e9abc798a381c10a04fb87"
+        },
+        {
+          "amount": "69700",
+          "script_pubkey": "",
+          "address": null
+        }
+      ],
+      "fee": "300",
+      "vsize": 208,
+      "kind": "transaction",
+      "version": 2,
+      "lock_time": 0
+    }
+  }
+}

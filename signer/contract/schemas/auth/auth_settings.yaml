@@ -1,0 +1,10 @@
+components:
+    schemas:
+        AuthSettings:
+            description: TOTP is optional by default on a new node. Session lifetimes are not configurable through this API.
+            properties:
+                totp_policy:
+                    $ref: totp_policy.yaml#/components/schemas/TOTPPolicy
+            required:
+                - totp_policy
+            type: object

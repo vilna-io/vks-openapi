@@ -1,0 +1,18 @@
+components:
+    schemas:
+        AuthenticatedSessionFlow:
+            description: Policy downgrade required to optional preserves limited setup; disabled revokes. GET never auto-elevates.
+            properties:
+                state:
+                    enum:
+                        - authenticated
+                    type: string
+                totp_enabled:
+                    type: boolean
+                totp_policy:
+                    $ref: ../auth/totp_policy.yaml#/components/schemas/TOTPPolicy
+            required:
+                - state
+                - totp_policy
+                - totp_enabled
+            type: object

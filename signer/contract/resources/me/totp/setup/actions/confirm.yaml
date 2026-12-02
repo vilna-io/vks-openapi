@@ -1,0 +1,45 @@
+post:
+    description: 'Access: totp_setup_required or authenticated. Activation flow forbidden: submit first code atomically to activate. Limited totp_setup_required returns 200 with new token and revokes previous privileges, including after policy downgrade to optional; GET never elevates. Authenticated personal change requires old current factor, returns 204 and revokes all user sessions; log in again. Expired, replaced or stale own draft returns 409 auth.state_conflict; invalid factor returns generic 401 without bearer revocation.'
+    operationId: confirmMeTOTPSetup
+    parameters:
+        - $ref: ../../../../../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity
+    requestBody:
+        content:
+            application/json:
+                schema:
+                    $ref: ../../../../../schemas/auth/confirm_me_totp_setup_request.yaml#/components/schemas/ConfirmMeTOTPSetupRequest
+        required: true
+    responses:
+        "200":
+            content:
+                application/json:
+                    schema:
+                        $ref: ../../../../../schemas/session/session_issued_response.yaml#/components/schemas/SessionIssuedResponse
+            description: Successful operation.
+            headers:
+                Cache-Control:
+                    description: Secrets are available only at issuance.
+                    required: true
+                    schema:
+                        $ref: ../../../../../schemas/auth/issuance_cache_control.yaml#/components/schemas/IssuanceCacheControl
+        "204":
+            description: Authenticated personal TOTP change completed; all sessions revoked.
+        "400":
+            $ref: ../../../../../responses/problems/invalid_request.yaml#/components/responses/invalidRequest
+        "401":
+            $ref: ../../../../../responses/problems/unauthorized.yaml#/components/responses/unauthorized
+        "403":
+            $ref: ../../../../../responses/problems/forbidden.yaml#/components/responses/forbidden
+        "404":
+            $ref: ../../../../../responses/problems/not_found.yaml#/components/responses/notFound
+        "409":
+            $ref: ../../../../../responses/problems/conflict.yaml#/components/responses/conflict
+        "422":
+            $ref: ../../../../../responses/problems/precondition.yaml#/components/responses/precondition
+        "503":
+            $ref: ../../../../../responses/problems/unavailable.yaml#/components/responses/unavailable
+        default:
+            $ref: ../../../../../responses/problems/problem.yaml#/components/responses/problem
+    summary: Confirm me totpsetup
+    tags:
+        - local-auth

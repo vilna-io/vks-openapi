@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+script_dir=$(CDPATH='' cd -- "$(dirname "$0")" && pwd -P)
+root=$(CDPATH='' cd -- "$script_dir/.." && pwd -P)
+
+(
+  cd "$root"
+  redocly bundle internal --output internal.gen.yaml --ext yaml
+  redocly bundle public --output public.gen.yaml --ext yaml
+  node build/version.mjs stamp contract/VERSION internal.gen.yaml public.gen.yaml
+)

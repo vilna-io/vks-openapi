@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+script_dir=$(CDPATH='' cd -- "$(dirname "$0")" && pwd -P)
+root=$(CDPATH='' cd -- "$script_dir/.." && pwd -P)
+
+(
+  cd "$root"
+  go tool ogen --clean --config ogen.yaml -target oas -package oas internal.gen.yaml
+  # After ogen, which empties oas/ first: the Problem codes list is generated
+  # from the bundle, not from anything ogen emits.
+  node build/codes.mjs internal.gen.yaml oas/codes_gen.go
+  go mod tidy
+)

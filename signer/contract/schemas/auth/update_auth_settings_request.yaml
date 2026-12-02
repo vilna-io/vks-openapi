@@ -1,0 +1,12 @@
+components:
+    schemas:
+        UpdateAuthSettingsRequest:
+            additionalProperties: false
+            properties:
+                confirmation:
+                    $ref: confirmation.yaml#/components/schemas/Confirmation
+                totp_policy:
+                    $ref: totp_policy.yaml#/components/schemas/TOTPPolicy
+            required:
+                - totp_policy
+            type: object

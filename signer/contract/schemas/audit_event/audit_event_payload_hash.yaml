@@ -1,0 +1,6 @@
+components:
+  schemas:
+    AuditEventPayloadHash:
+      type: string
+      pattern: "^(sha256:[0-9a-f]{64})?$"
+      description: Empty when the event has no payload; otherwise its canonical lowercase SHA-256 hash.

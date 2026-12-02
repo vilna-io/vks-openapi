@@ -1,0 +1,329 @@
+#!/bin/sh
+set -eu
+
+# Compare against an explicit base, the latest product release tag,
+# or the initial commit before the first release.
+# RENUMBERED_FROM permits renumbering only on an unchanged surface.
+
+script_dir=$(CDPATH='' cd -- "$(dirname "$0")" && pwd -P)
+repo_root=$(CDPATH='' cd -- "$script_dir/.." && pwd -P)
+
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
+  printf 'usage: %s <product> [base]\n' "$0" >&2
+  exit 2
+fi
+product=$1
+base=${2:-${BASELINE_REF:-}}
+if [ -n "${BASELINE_REF:-}" ] && [ "$base" = "$BASELINE_REF" ]; then
+  if ! resolved=$(git -C "$repo_root" rev-parse --verify --quiet "${base}^{commit}"); then
+    printf 'failed to resolve version-gate base ref %s\n' "$base" >&2
+    exit 1
+  fi
+  if [ "$resolved" != "$BASELINE_REF" ]; then
+    printf 'BASELINE_REF must be a full immutable commit SHA\n' >&2
+    exit 1
+  fi
+fi
+
+if [ ! -d "$repo_root/$product" ]; then
+  printf 'unknown product %s: no such directory in this repository\n' "$product" >&2
+  exit 2
+fi
+
+version_path=${product}/contract/VERSION
+if [ ! -f "$repo_root/$version_path" ]; then
+  printf 'version-gate: %s has no contract/VERSION yet — skipping\n' "$product"
+  exit 0
+fi
+head_v=$(tr -d '[:space:]' <"$repo_root/$version_path")
+if [ -z "$head_v" ]; then
+  printf '%s is empty\n' "$version_path" >&2
+  exit 1
+fi
+if [ -z "$base" ]; then
+  tags=$(git -C "$repo_root" tag --list "$product/v[0-9]*" --sort=-v:refname)
+  base=$(printf '%s\n' "$tags" | sed -n '1p')
+  if [ -z "$base" ]; then
+    if [ "$(git -C "$repo_root" rev-parse --is-shallow-repository)" = true ]; then
+      echo 'fetch full history to use the initial compatibility baseline' >&2
+      exit 1
+    fi
+    base=$(git -C "$repo_root" rev-list --max-parents=0 HEAD)
+  fi
+fi
+
+if ! git -C "$repo_root" rev-parse --verify --quiet "${base}^{commit}" >/dev/null; then
+  printf 'failed to resolve version-gate base ref %s\n' "$base" >&2
+  exit 1
+fi
+
+# ls-tree pathspecs resolve against the working directory, and `git -C` sets
+# it to the repository root, so every path here is tree-relative and the
+# nested product directory resolves the same way from anywhere.
+public_path=${product}/public.gen.yaml
+if ! base_public=$(git -C "$repo_root" ls-tree -r --name-only "$base" -- "$public_path"); then
+  printf 'failed to inspect %s surface at %s\n' "$public_path" "$base" >&2
+  exit 1
+fi
+base_surface=
+if [ "$base_public" = "$public_path" ]; then
+  base_surface=$public_path
+fi
+if [ -z "$base_surface" ]; then
+  printf 'no published %s surface at %s — first-publication candidate\n' "$product" "$base"
+  exit 0
+fi
+
+base_version_source=${product}/contract/VERSION
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+if ! git -C "$repo_root" show "$base:$base_surface" >"$tmp/base.yaml"; then
+  printf 'failed to read %s at %s\n' "$base_surface" "$base" >&2
+  exit 1
+fi
+if ! base_v=$(git -C "$repo_root" show "$base:$base_version_source"); then
+  printf 'failed to read %s at %s\n' "$base_version_source" "$base" >&2
+  exit 1
+fi
+base_v=$(printf '%s' "$base_v" | tr -d '[:space:]')
+
+head_surface=$repo_root/$public_path
+if [ ! -f "$head_surface" ]; then
+  printf '%s is missing\n' "$public_path" >&2
+  exit 1
+fi
+
+renumber_path=${product}/contract/RENUMBERED_FROM
+renumber_v=
+if [ -f "$repo_root/$renumber_path" ]; then
+  renumber_v=$(tr -d '[:space:]' <"$repo_root/$renumber_path")
+fi
+
+level() {
+  [ "$1" = "$2" ] && {
+    echo 0
+    return
+  }
+  old_major=${1%%.*}
+  old_rest=${1#*.}
+  old_minor=${old_rest%%.*}
+  old_patch=${old_rest#*.}
+  new_major=${2%%.*}
+  new_rest=${2#*.}
+  new_minor=${new_rest%%.*}
+  new_patch=${new_rest#*.}
+  if [ "$old_major" != "$new_major" ]; then
+    [ "$new_major" -gt "$old_major" ] || return 1
+    echo 3
+    return
+  fi
+  if [ "$old_minor" != "$new_minor" ]; then
+    [ "$new_minor" -gt "$old_minor" ] || return 1
+    echo 2
+    return
+  fi
+  if [ "$old_patch" != "$new_patch" ]; then
+    [ "$new_patch" -gt "$old_patch" ] || return 1
+    echo 1
+    return
+  fi
+  echo 0
+}
+
+name() {
+  case "$1" in
+    0) echo none ;;
+    1) echo patch ;;
+    2) echo minor ;;
+    3) echo major ;;
+    *) echo unknown ;;
+  esac
+}
+
+changelog_output="$tmp/changelog.json"
+changelog_error="$tmp/changelog.err"
+if oasdiff changelog "$tmp/base.yaml" "$head_surface" --format json >"$changelog_output" 2>"$changelog_error"; then
+  changelog_status=0
+else
+  changelog_status=$?
+fi
+if [ "$changelog_status" -ne 0 ]; then
+  printf 'oasdiff changelog failed with status %s\n' "$changelog_status" >&2
+  cat "$changelog_error" >&2
+  exit 1
+fi
+changed=no
+if [ "$(tr -d '[:space:]' <"$changelog_output")" != "[]" ]; then
+  changed=yes
+fi
+
+breaking_output="$tmp/breaking.out"
+breaking=no
+if oasdiff breaking "$tmp/base.yaml" "$head_surface" --fail-on ERR >"$breaking_output" 2>&1; then
+  breaking_status=0
+else
+  breaking_status=$?
+fi
+case "$breaking_status" in
+  0) ;;
+  1) breaking=yes ;;
+  *)
+    printf 'oasdiff breaking failed with status %s\n' "$breaking_status" >&2
+    cat "$breaking_output" >&2
+    exit 1
+    ;;
+esac
+
+# Oasdiff 1.34.1 deliberately omits AdditionalPropertiesAllowedDiff from
+# changelog checks (oasdiff/oasdiff#1054). Its raw SchemaDiff still reports it.
+# Supplement only that missing classification; do not parse schemas ourselves.
+diff_output="$tmp/diff.json"
+if oasdiff diff "$tmp/base.yaml" "$head_surface" --format json >"$diff_output" 2>"$tmp/diff.err"; then
+  :
+else
+  diff_status=$?
+  printf 'oasdiff diff failed with status %s\n' "$diff_status" >&2
+  cat "$tmp/diff.err" >&2
+  exit 1
+fi
+if closure_surface=$(node - "$diff_output" <<'NODE'
+const fs = require('node:fs');
+const diff = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+if (!diff || typeof diff !== 'object' || Array.isArray(diff)) throw new Error('Expected an oasdiff object');
+let severity = 0; // unchanged, changed, breaking
+const modified = value => Object.values(value?.modified || {});
+function schema(value) {
+  if (!value) return;
+  if (Object.hasOwn(value, 'additionalPropertiesAllowed')) {
+    const closure = value.additionalPropertiesAllowed;
+    for (const key of ['from', 'to']) {
+      if (![null, false, true].includes(closure[key])) throw new Error('Invalid additionalPropertiesAllowed diff');
+    }
+    const wasClosed = closure.from === false;
+    const isClosed = closure.to === false;
+    if (wasClosed !== isClosed) {
+      severity = Math.max(severity, isClosed ? 2 : 1);
+    }
+  }
+  // These are SchemaDiff fields, not example/default/extension payloads.
+  for (const key of ['items', 'additionalProperties', 'not', 'contains', 'propertyNames',
+    'unevaluatedItems', 'unevaluatedProperties', 'if', 'then', 'else', 'contentSchema']) {
+    schema(value[key]);
+  }
+  for (const key of ['properties', 'patternProperties', 'dependentSchemas', '$defs']) {
+    for (const child of modified(value[key])) schema(child);
+  }
+  for (const key of ['oneOf', 'anyOf', 'allOf', 'prefixItems']) {
+    for (const child of value[key]?.modified || []) schema(child.diff);
+  }
+}
+function content(body) {
+  for (const mediaType of modified(body?.content)) schema(mediaType.schema);
+}
+for (const path of modified(diff.paths)) {
+  for (const operation of modified(path.operations)) {
+    content(operation.requestBody);
+    for (const response of modified(operation.responses)) content(response);
+  }
+}
+console.log(['unchanged', 'changed', 'breaking'][severity]);
+NODE
+); then
+  case "$closure_surface" in
+    breaking) breaking=yes ;;
+    changed) changed=yes ;;
+    unchanged) ;;
+    *) printf 'invalid closure diff classification\n' >&2; exit 1 ;;
+  esac
+else
+  printf 'closure diff classification failed\n' >&2
+  exit 1
+fi
+
+if [ "$breaking" = yes ]; then
+  surface=breaking
+elif [ "$changed" = yes ]; then
+  surface=changed
+else
+  surface=unchanged
+fi
+
+case "$base_v" in
+  *.*.*) ;;
+  *) printf '%s at %s is not MAJOR.MINOR.PATCH: %s\n' "$base_version_source" "$base" "$base_v" >&2; exit 1 ;;
+esac
+case "$head_v" in
+  *.*.*) ;;
+  *) printf '%s is not MAJOR.MINOR.PATCH: %s\n' "$version_path" "$head_v" >&2; exit 1 ;;
+esac
+
+# RENUMBERED_FROM is active only while head and base versions differ.
+# Once the base includes the renumber, the file is inert until the next
+# version change, which must remove it or establish a new valid claim.
+renumbered=no
+if [ -n "$renumber_v" ] && [ "$head_v" != "$base_v" ]; then
+  if [ "$renumber_v" != "$base_v" ]; then
+    printf '%s says %s but the base version is %s\n' "$renumber_path" "$renumber_v" "$base_v" >&2
+    exit 1
+  fi
+  if [ "$breaking" = yes ] || [ "$changed" = yes ]; then
+    printf '%s requires an unchanged surface — remove the file or revert the surface\n' "$renumber_path" >&2
+    exit 1
+  fi
+  renumbered=yes
+fi
+
+if ! actual=$(level "$base_v" "$head_v"); then
+  if [ "$renumbered" = yes ]; then
+    actual=0
+  else
+    printf 'contract version moved backwards: %s -> %s\n' "$base_v" "$head_v" >&2
+    exit 1
+  fi
+fi
+
+mode=standard
+if [ "${base_v%%.*}" = 0 ] && [ "${head_v%%.*}" = 0 ]; then
+  mode=prepublication
+  if [ "$breaking" = yes ] || [ "$changed" = yes ]; then
+    required=2
+  else
+    required=0
+  fi
+elif [ "${base_v%%.*}" = 0 ]; then
+  # Leaving 0.x is the documented renumber, not a bump: it exists only as
+  # RENUMBERED_FROM on an unchanged surface (checked above) and only to
+  # exactly 1.0.0, the version the first publication is. Everything else
+  # moving out of 0.x is the bump the pre-publication rules forbid.
+  if [ "$renumbered" != yes ] || [ "$head_v" != "1.0.0" ]; then
+    printf '%s: major out of 0.x is forbidden — the first publication is a renumber to 1.0.0, not a bump\n' "$product" >&2
+    exit 1
+  fi
+  mode=renumber
+  required=0
+elif [ "$breaking" = yes ]; then
+  required=3
+elif [ "$changed" = yes ]; then
+  required=2
+else
+  required=0
+fi
+
+printf '%s: surface=%s  version %s -> %s (%s)\n' "$product" "$surface" "$base_v" "$head_v" "$(name "$actual")"
+if [ "$renumbered" = yes ]; then
+  printf 'renumbered from %s — remove %s next release\n' "$base_v" "$renumber_path"
+fi
+
+rc=0
+if [ "$required" -gt 0 ] && [ "$actual" -lt "$required" ]; then
+  printf 'the published %s surface needs at least a %s bump, got %s\n' "$product" "$(name "$required")" "$(name "$actual")" >&2
+  rc=1
+elif [ "$mode" = prepublication ] && [ "$required" -eq 0 ] && [ "$actual" -gt 0 ]; then
+  printf 'the %s surface is unchanged: a 0.x version does not move without a surface change\n' "$product" >&2
+  rc=1
+elif [ "$mode" = standard ] && [ "$required" -eq 0 ] && [ "$actual" -ge 2 ]; then
+  printf '%s: %s bump with nothing behind it — patch is the most this can be\n' "$product" "$(name "$actual")" >&2
+  rc=1
+fi
+exit "$rc"

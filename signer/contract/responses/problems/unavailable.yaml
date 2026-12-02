@@ -1,0 +1,8 @@
+components:
+  responses:
+    unavailable:
+      description: The signer API could not serve the request now; retrying may succeed.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "../../schemas/common/problems/unavailable_problem.yaml#/components/schemas/UnavailableProblem"

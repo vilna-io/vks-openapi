@@ -1,0 +1,43 @@
+post:
+    description: 'Access: activation_required. Atomically set permanent password different from temporary password and consume first TOTP code through activate, never confirm. Only owner may change login; operator keeps assigned login. TOTP is required, optional or forbidden under required, optional or disabled policy. Success rotates token and revokes previous privileges.'
+    operationId: activateCurrentSession
+    parameters:
+        - $ref: ../../../../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity
+    requestBody:
+        content:
+            application/json:
+                schema:
+                    $ref: ../../../../schemas/session/activate_current_session_request.yaml#/components/schemas/ActivateCurrentSessionRequest
+        required: true
+    responses:
+        "200":
+            content:
+                application/json:
+                    schema:
+                        $ref: ../../../../schemas/session/session_issued_response.yaml#/components/schemas/SessionIssuedResponse
+            description: Successful operation.
+            headers:
+                Cache-Control:
+                    description: Secrets are available only at issuance.
+                    required: true
+                    schema:
+                        $ref: ../../../../schemas/auth/issuance_cache_control.yaml#/components/schemas/IssuanceCacheControl
+        "400":
+            $ref: ../../../../responses/problems/invalid_request.yaml#/components/responses/invalidRequest
+        "401":
+            $ref: ../../../../responses/problems/unauthorized.yaml#/components/responses/unauthorized
+        "403":
+            $ref: ../../../../responses/problems/forbidden.yaml#/components/responses/forbidden
+        "404":
+            $ref: ../../../../responses/problems/not_found.yaml#/components/responses/notFound
+        "409":
+            $ref: ../../../../responses/problems/conflict.yaml#/components/responses/conflict
+        "422":
+            $ref: ../../../../responses/problems/precondition.yaml#/components/responses/precondition
+        "503":
+            $ref: ../../../../responses/problems/unavailable.yaml#/components/responses/unavailable
+        default:
+            $ref: ../../../../responses/problems/problem.yaml#/components/responses/problem
+    summary: Activate current session
+    tags:
+        - local-auth

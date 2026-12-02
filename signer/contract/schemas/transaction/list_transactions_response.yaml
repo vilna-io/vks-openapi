@@ -1,0 +1,12 @@
+components:
+  schemas:
+    ListTransactionsResponse:
+      type: object
+      required: [items, pager]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "./transaction.yaml#/components/schemas/Transaction"
+        pager:
+          $ref: "../common/pager.yaml#/components/schemas/Pager"

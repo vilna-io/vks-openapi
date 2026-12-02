@@ -1,0 +1,8 @@
+components:
+  schemas:
+    TransactionResponse:
+      type: object
+      required: [item]
+      properties:
+        item:
+          $ref: "./transaction.yaml#/components/schemas/Transaction"

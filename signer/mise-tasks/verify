@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+script_dir=$(CDPATH='' cd -- "$(dirname "$0")" && pwd -P)
+root=$(CDPATH='' cd -- "$script_dir/.." && pwd -P)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+# Tidy must see the complete module, including test imports and fixtures.
+cp -R "$root" "$tmp/signer"
+# Preserve the relative plugin path used by Redocly.
+cp -R "$root/../plugins" "$tmp/plugins"
+(cd "$tmp/signer" && ./mise-tasks/bundle && ./mise-tasks/generate && go build ./...)
+for output in internal.gen.yaml public.gen.yaml oas go.mod go.sum; do
+  if ! diff -ru "$root/$output" "$tmp/signer/$output"; then
+    printf 'generated artifact drift: %s; run mise run generate\n' "$output" >&2
+    exit 1
+  fi
+done

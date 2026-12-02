@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+script_dir=$(CDPATH='' cd -- "$(dirname "$0")" && pwd -P)
+root=$(CDPATH='' cd -- "$script_dir/../.." && pwd -P)
+
+# A contract product is mostly YAML, which is why this is worth a task: with no
+# formatter in the gate, gofmt noise rides into a contract diff and reads to a
+# reviewer as a change to the test it lands in. The generated package is covered
+# too -- ogen's output is gofmt-clean, so a hand edit inside it shows up here.
+cd "$root"
+unformatted=$(gofmt -l .)
+if [ -n "$unformatted" ]; then
+  printf 'not gofmt-clean:\n%s\n' "$unformatted" >&2
+  exit 1
+fi
+
+go vet ./...

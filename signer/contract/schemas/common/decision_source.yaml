@@ -1,0 +1,6 @@
+components:
+  schemas:
+    DecisionSource:
+      type: string
+      description: The local authority that produced a committed decision.
+      enum: [manager]

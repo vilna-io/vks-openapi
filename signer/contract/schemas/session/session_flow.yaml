@@ -1,0 +1,15 @@
+components:
+    schemas:
+        SessionFlow:
+            discriminator:
+                mapping:
+                    activation_required: activation_required_session_flow.yaml#/components/schemas/ActivationRequiredSessionFlow
+                    authenticated: authenticated_session_flow.yaml#/components/schemas/AuthenticatedSessionFlow
+                    totp_required: totp_required_session_flow.yaml#/components/schemas/TOTPRequiredSessionFlow
+                    totp_setup_required: totp_setup_required_session_flow.yaml#/components/schemas/TOTPSetupRequiredSessionFlow
+                propertyName: state
+            oneOf:
+                - $ref: activation_required_session_flow.yaml#/components/schemas/ActivationRequiredSessionFlow
+                - $ref: totp_required_session_flow.yaml#/components/schemas/TOTPRequiredSessionFlow
+                - $ref: totp_setup_required_session_flow.yaml#/components/schemas/TOTPSetupRequiredSessionFlow
+                - $ref: authenticated_session_flow.yaml#/components/schemas/AuthenticatedSessionFlow

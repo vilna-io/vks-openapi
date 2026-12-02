@@ -1,0 +1,24 @@
+get:
+  operationId: getStatus
+  summary: Get signer status
+  description: "Read the local signer's readiness, identity fingerprints, and Hub pairing state. Access: authenticated owner or operator. Limited sessions forbidden."
+  tags: [status]
+  parameters:
+    - $ref: "../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
+  responses:
+    "401":
+      $ref: "../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
+    "403":
+      $ref: "../responses/problems/forbidden.yaml#/components/responses/forbidden"
+    "200":
+      description: The current signer status.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/status/status_response.yaml#/components/schemas/StatusResponse"
+    "400":
+      $ref: "../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
+    "503":
+      $ref: "../responses/problems/unavailable.yaml#/components/responses/unavailable"
+    default:
+      $ref: "../responses/problems/problem.yaml#/components/responses/problem"

@@ -1,0 +1,68 @@
+put:
+  operationId: replaceRPCSource
+  summary: Replace a local RPC source
+  description: >-
+    Access: authenticated owner only using existing node management permission;
+    operator and limited sessions forbidden. Full replacement generates a new UUID.
+    Any syntactically valid CAIP-2 identifier is allowed. No probe or signing network
+    activation. Credentials are write-only; validation errors never echo secret values.
+  tags: [settings]
+  parameters:
+    - $ref: "../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
+    - name: chain_gid
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}$"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../schemas/settings/rpc_source.yaml#/components/schemas/ReplaceRPCSourceRequest"
+  responses:
+    "200":
+      description: New complete source identity.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/settings/rpc_source.yaml#/components/schemas/RPCSource"
+    "400":
+      $ref: "../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
+    "401":
+      $ref: "../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
+    "403":
+      $ref: "../responses/problems/forbidden.yaml#/components/responses/forbidden"
+    "503":
+      $ref: "../responses/problems/unavailable.yaml#/components/responses/unavailable"
+    default:
+      $ref: "../responses/problems/problem.yaml#/components/responses/problem"
+delete:
+  operationId: deleteRPCSource
+  summary: Delete a local RPC source
+  description: >-
+    Access: authenticated owner only using existing node management permission;
+    operator and limited sessions forbidden. Deleting an absent source is idempotent.
+  tags: [settings]
+  parameters:
+    - $ref: "../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
+    - name: chain_gid
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}$"
+  responses:
+    "204":
+      description: Source absent.
+    "400":
+      $ref: "../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
+    "401":
+      $ref: "../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
+    "403":
+      $ref: "../responses/problems/forbidden.yaml#/components/responses/forbidden"
+    "503":
+      $ref: "../responses/problems/unavailable.yaml#/components/responses/unavailable"
+    default:
+      $ref: "../responses/problems/problem.yaml#/components/responses/problem"

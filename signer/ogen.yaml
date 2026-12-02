@@ -1,0 +1,5 @@
+generator:
+  # Problem+JSON is product-owned but wire-compatible JSON. This alias keeps
+  # ogen from generating a separate content-type branch for it.
+  content_type_aliases:
+    application/problem+json: "application/json"

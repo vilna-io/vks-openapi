@@ -1,0 +1,9 @@
+components:
+    schemas:
+        TOTPCode:
+            description: Six digits preserving leading zeros. SHA-1, 30 seconds, ±1 window; 20-byte server secret.
+            maxLength: 6
+            minLength: 6
+            pattern: ^[0-9]{6}$
+            type: string
+            writeOnly: true

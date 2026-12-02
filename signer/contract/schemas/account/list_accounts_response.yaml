@@ -1,0 +1,12 @@
+components:
+  schemas:
+    ListAccountsResponse:
+      type: object
+      required: [items, pager]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "./account.yaml#/components/schemas/Account"
+        pager:
+          $ref: "../common/pager.yaml#/components/schemas/Pager"

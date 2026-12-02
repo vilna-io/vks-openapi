@@ -1,0 +1,27 @@
+get:
+  operationId: listAccounts
+  summary: List accounts
+  description: "List accounts this signer holds shares for with typed pagination and stable ordering. Access: authenticated owner or operator. Limited sessions forbidden."
+  tags: [account]
+  parameters:
+    - $ref: "../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
+    - $ref: "../parameters/query/limit.yaml#/components/parameters/limit"
+    - $ref: "../parameters/query/page.yaml#/components/parameters/page"
+    - $ref: "../parameters/query/sort.yaml#/components/parameters/accountSort"
+  responses:
+    "401":
+      $ref: "../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
+    "403":
+      $ref: "../responses/problems/forbidden.yaml#/components/responses/forbidden"
+    "200":
+      description: The page of accounts.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/account/list_accounts_response.yaml#/components/schemas/ListAccountsResponse"
+    "400":
+      $ref: "../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
+    "503":
+      $ref: "../responses/problems/unavailable.yaml#/components/responses/unavailable"
+    default:
+      $ref: "../responses/problems/problem.yaml#/components/responses/problem"

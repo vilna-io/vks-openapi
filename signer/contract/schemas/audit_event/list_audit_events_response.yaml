@@ -1,0 +1,12 @@
+components:
+  schemas:
+    ListAuditEventsResponse:
+      type: object
+      required: [items, pager]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "./audit_event.yaml#/components/schemas/AuditEvent"
+        pager:
+          $ref: "../common/pager.yaml#/components/schemas/Pager"

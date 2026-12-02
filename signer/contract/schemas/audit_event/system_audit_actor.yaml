@@ -1,0 +1,9 @@
+components:
+  schemas:
+    SystemAuditActor:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [system]

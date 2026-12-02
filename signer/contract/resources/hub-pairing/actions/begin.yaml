@@ -1,0 +1,38 @@
+post:
+  operationId: beginHubPairing
+  summary: Begin Hub pairing
+  description: >
+    Access: authenticated owner only. No additional factor required. Operator and limited sessions forbidden.
+    Exchange one enrollment token for a pending, manager-verifiable Hub identity
+    projection. Answers 422 with code `signer.name_required` when the manager has not
+    set a signer name yet: PUT /settings first.
+  tags: [hub-pairing]
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../../../schemas/pairing/begin_hub_pairing_request.yaml#/components/schemas/BeginHubPairingRequest"
+  parameters:
+    - $ref: "../../../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
+  responses:
+    "401":
+      $ref: "../../../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
+    "403":
+      $ref: "../../../responses/problems/forbidden.yaml#/components/responses/forbidden"
+    "200":
+      description: Pairing is pending local manager confirmation.
+      content:
+        application/json:
+          schema:
+            $ref: "../../../schemas/pairing/begin_hub_pairing_response.yaml#/components/schemas/BeginHubPairingResponse"
+    "400":
+      $ref: "../../../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
+    "409":
+      $ref: "../../../responses/problems/conflict.yaml#/components/responses/conflict"
+    "422":
+      $ref: "../../../responses/problems/precondition.yaml#/components/responses/precondition"
+    "503":
+      $ref: "../../../responses/problems/unavailable.yaml#/components/responses/unavailable"
+    default:
+      $ref: "../../../responses/problems/problem.yaml#/components/responses/problem"

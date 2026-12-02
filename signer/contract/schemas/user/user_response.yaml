@@ -1,0 +1,9 @@
+components:
+    schemas:
+        UserResponse:
+            properties:
+                item:
+                    $ref: user.yaml#/components/schemas/User
+            required:
+                - item
+            type: object

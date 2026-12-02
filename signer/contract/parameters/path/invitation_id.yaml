@@ -1,0 +1,10 @@
+components:
+  parameters:
+    InvitationId:
+      name: invitation_id
+      in: path
+      required: true
+      description: The invitation's id. An invitation is represented by the vault it invites to, so this is the vault's id.
+      schema:
+        type: string
+        format: uuid

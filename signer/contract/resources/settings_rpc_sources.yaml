@@ -1,0 +1,27 @@
+get:
+  operationId: listRPCSources
+  summary: List local RPC source identities
+  description: >-
+    Access: authenticated owner only using existing node management permission;
+    operator and limited sessions forbidden. Returns only chain_gid and source_id,
+    never endpoint or headers. Configuration does not activate signing networks.
+  tags: [settings]
+  parameters:
+    - $ref: "../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
+  responses:
+    "200":
+      description: Configured source identities.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/settings/rpc_source.yaml#/components/schemas/ListRPCSourcesResponse"
+    "400":
+      $ref: "../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
+    "401":
+      $ref: "../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
+    "403":
+      $ref: "../responses/problems/forbidden.yaml#/components/responses/forbidden"
+    "503":
+      $ref: "../responses/problems/unavailable.yaml#/components/responses/unavailable"
+    default:
+      $ref: "../responses/problems/problem.yaml#/components/responses/problem"

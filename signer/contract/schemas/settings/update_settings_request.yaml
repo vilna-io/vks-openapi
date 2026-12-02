@@ -1,0 +1,21 @@
+components:
+  schemas:
+    UpdateSettingsRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      description: >
+        A partial update: only the fields present are written, an empty object
+        answers 400, and the response always carries the whole stored settings.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: The display name this signer announces to a Hub.
+        max_accounts:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 100000
+          description: The most accounts this signer is willing to hold shares for across all vaults.

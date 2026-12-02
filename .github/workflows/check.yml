@@ -1,0 +1,85 @@
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: Optional full compatibility baseline commit SHA
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.paths.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: paths
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          code=true
+          if [[ "$EVENT" == pull_request ]]; then
+            code=false
+            git diff --no-renames --name-only -z "$BASE...$HEAD" > "$RUNNER_TEMP/paths"
+            while IFS= read -r -d '' path; do
+              case "$path" in
+                README.md|signer/README.md|signer/CHANGELOG.md) ;;
+                *) code=true ;;
+              esac
+            done < "$RUNNER_TEMP/paths"
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+  docs:
+    needs: select
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - run: mise run check:docs
+  contract:
+    needs: select
+    if: needs.select.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    env:
+      BASELINE_REF: ${{ inputs.baseline }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - run: mise install -C signer
+      - run: mise run check
+  required:
+    if: always()
+    needs: [select, docs, contract]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          SELECT: ${{ needs.select.result }}
+          DOCS: ${{ needs.docs.result }}
+          CODE: ${{ needs.select.outputs.code }}
+          CONTRACT: ${{ needs.contract.result }}
+        run: |
+          test "$SELECT" = success
+          test "$DOCS" = success
+          if [ "$CODE" = true ]; then
+            test "$CONTRACT" = success
+          else
+            test "$CODE" = false
+            test "$CONTRACT" = skipped
+          fi

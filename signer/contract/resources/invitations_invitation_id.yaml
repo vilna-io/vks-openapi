@@ -1,0 +1,30 @@
+get:
+  operationId: getInvitation
+  summary: Get invitation
+  description: >
+    Access: authenticated owner only. Operator and limited sessions forbidden.
+    Get one invitation. An invitation is a vault projection in the `invited` state, so
+    the invitation's id is the vault's id.
+  tags: [invitation]
+  parameters:
+    - $ref: "../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
+    - $ref: "../parameters/path/invitation_id.yaml#/components/parameters/InvitationId"
+  responses:
+    "401":
+      $ref: "../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
+    "403":
+      $ref: "../responses/problems/forbidden.yaml#/components/responses/forbidden"
+    "200":
+      description: The invitation.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/vault/vault_response.yaml#/components/schemas/VaultResponse"
+    "400":
+      $ref: "../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
+    "404":
+      $ref: "../responses/problems/not_found.yaml#/components/responses/notFound"
+    "503":
+      $ref: "../responses/problems/unavailable.yaml#/components/responses/unavailable"
+    default:
+      $ref: "../responses/problems/problem.yaml#/components/responses/problem"

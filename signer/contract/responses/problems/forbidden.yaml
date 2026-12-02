@@ -1,0 +1,14 @@
+components:
+    responses:
+        forbidden:
+            content:
+                application/problem+json:
+                    example:
+                        code: auth.forbidden
+                        detail: Access forbidden.
+                        status: 403
+                        title: Access forbidden.
+                        type: urn:vks:signer:error:auth.forbidden
+                    schema:
+                        $ref: ../../schemas/common/problems/forbidden_problem.yaml#/components/schemas/ForbiddenProblem
+            description: Access forbidden.

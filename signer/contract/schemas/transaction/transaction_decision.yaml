@@ -1,0 +1,6 @@
+components:
+  schemas:
+    TransactionDecision:
+      type: string
+      description: The committed local decision for a transaction intent.
+      enum: [approved, rejected]

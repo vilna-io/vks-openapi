@@ -1,0 +1,16 @@
+components:
+    schemas:
+        SessionUser:
+            properties:
+                login:
+                    $ref: ../auth/login.yaml#/components/schemas/Login
+                role:
+                    $ref: ../user/user_role.yaml#/components/schemas/UserRole
+                user_id:
+                    format: uuid
+                    type: string
+            required:
+                - user_id
+                - login
+                - role
+            type: object

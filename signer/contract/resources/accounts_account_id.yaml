@@ -1,0 +1,27 @@
+get:
+  operationId: getAccount
+  summary: Get account
+  description: "Get one account this signer holds shares for, by its id. Access: authenticated owner or operator. Limited sessions forbidden."
+  tags: [account]
+  parameters:
+    - $ref: "../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
+    - $ref: "../parameters/path/account_id.yaml#/components/parameters/AccountId"
+  responses:
+    "401":
+      $ref: "../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
+    "403":
+      $ref: "../responses/problems/forbidden.yaml#/components/responses/forbidden"
+    "200":
+      description: The account.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/account/account_response.yaml#/components/schemas/AccountResponse"
+    "400":
+      $ref: "../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
+    "404":
+      $ref: "../responses/problems/not_found.yaml#/components/responses/notFound"
+    "503":
+      $ref: "../responses/problems/unavailable.yaml#/components/responses/unavailable"
+    default:
+      $ref: "../responses/problems/problem.yaml#/components/responses/problem"

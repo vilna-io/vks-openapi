@@ -1,0 +1,29 @@
+components:
+  schemas:
+    Settings:
+      type: object
+      required: [max_accounts, updated_at]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: >
+            The display name this signer announces to a Hub.
+            Absent until the manager sets one — a `PUT /settings` carrying only
+            `max_accounts` creates settings with no name, and while the name is
+            absent pairing begin answers 422 `signer.name_required`.
+        max_accounts:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 100000
+          description: >
+            The most accounts this signer is willing to hold shares for across all
+            vaults. A vault invitation that would exceed it is refused before any
+            ceremony begins; the bound is the manager's own brake, not a protocol
+            constant.
+        updated_at:
+          type: string
+          format: date-time
+          description: When the settings were last written.

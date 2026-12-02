@@ -1,0 +1,17 @@
+components:
+  schemas:
+    VaultParticipant:
+      type: object
+      description: One co-participant of a vault as its manifest names it.
+      required: [signer_id, required, identity_fingerprint, encryption_fingerprint]
+      properties:
+        signer_id:
+          type: string
+          format: uuid
+        required:
+          type: boolean
+          description: Whether the access rule names this participant as mandatory.
+        identity_fingerprint:
+          $ref: "../common/fingerprint.yaml#/components/schemas/Fingerprint"
+        encryption_fingerprint:
+          $ref: "../common/fingerprint.yaml#/components/schemas/Fingerprint"

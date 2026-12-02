@@ -1,0 +1,8 @@
+components:
+  responses:
+    problem:
+      description: An unclassified or unresolved failure.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "../../schemas/common/problems/problem.yaml#/components/schemas/Problem"

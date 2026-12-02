@@ -1,0 +1,34 @@
+components:
+  schemas:
+    # Address-format vocabulary for account projections.
+    AddressFormat:
+      type: string
+      description: The address format an account derives its single address in.
+      enum:
+        - evm
+        - solana
+        - tron
+        - p2pkh
+        - p2sh
+        - p2wpkh
+        - p2wsh
+        - p2tr
+        - p2pkh-testnet
+        - p2sh-testnet
+        - p2wpkh-testnet
+        - p2wsh-testnet
+        - p2tr-testnet
+      x-enumDescriptions:
+        evm: "EVM-compatible address. Format: 0x + 40 hex characters."
+        solana: "Solana address. Format: Base58 encoded, 32-44 characters."
+        tron: "Tron address. Format: Base58 encoded, starts with T."
+        p2pkh: "Pay-to-Public-Key-Hash (Legacy). Starts with 1."
+        p2sh: "Pay-to-Script-Hash. Starts with 3."
+        p2wpkh: "Pay-to-Witness-Public-Key-Hash (Native SegWit). Starts with bc1q, 42 characters."
+        p2wsh: "Pay-to-Witness-Script-Hash (Native SegWit). Starts with bc1q, 62 characters."
+        p2tr: "Pay-to-Taproot (BIP-341). Starts with bc1p, 62 characters."
+        p2pkh-testnet: "Pay-to-Public-Key-Hash (Legacy testnet). Starts with m or n."
+        p2sh-testnet: "Pay-to-Script-Hash (testnet). Starts with 2."
+        p2wpkh-testnet: "Pay-to-Witness-Public-Key-Hash (Native SegWit testnet). Starts with tb1q, 42 characters."
+        p2wsh-testnet: "Pay-to-Witness-Script-Hash (Native SegWit testnet). Starts with tb1q, 62 characters."
+        p2tr-testnet: "Pay-to-Taproot (BIP-341 testnet). Starts with tb1p, 62 characters."

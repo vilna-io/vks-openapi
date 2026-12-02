@@ -1,0 +1,28 @@
+get:
+  operationId: listVaults
+  summary: List vaults
+  description: "List vaults this signer holds a share in with typed pagination and stable ordering. Access: authenticated owner or operator. Limited sessions forbidden."
+  tags: [vault]
+  parameters:
+    - $ref: "../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
+    - $ref: "../parameters/query/limit.yaml#/components/parameters/limit"
+    - $ref: "../parameters/query/page.yaml#/components/parameters/page"
+    - $ref: "../parameters/query/sort.yaml#/components/parameters/vaultSort"
+    - $ref: "../parameters/query/vaults_filter.yaml#/components/parameters/vaultStates"
+  responses:
+    "401":
+      $ref: "../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
+    "403":
+      $ref: "../responses/problems/forbidden.yaml#/components/responses/forbidden"
+    "200":
+      description: The page of vaults.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/vault/list_vaults_response.yaml#/components/schemas/ListVaultsResponse"
+    "400":
+      $ref: "../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
+    "503":
+      $ref: "../responses/problems/unavailable.yaml#/components/responses/unavailable"
+    default:
+      $ref: "../responses/problems/problem.yaml#/components/responses/problem"

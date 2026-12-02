@@ -1,0 +1,56 @@
+components:
+  parameters:
+    invitationSort:
+      name: sort
+      in: query
+      required: false
+      description: Sort field, optionally prefixed with "-" for descending. Defaults to "-received_at"; storage appends vault ID as the unique tiebreaker.
+      schema:
+        type: string
+        enum: [received_at, -received_at, expires_at, -expires_at, state, -state]
+        default: -received_at
+    vaultSort:
+      name: sort
+      in: query
+      required: false
+      description: Sort field, optionally prefixed with "-" for descending. Defaults to "-received_at"; storage appends vault ID as the unique tiebreaker.
+      schema:
+        type: string
+        enum: [received_at, -received_at, state, -state]
+        default: -received_at
+    accountSort:
+      name: sort
+      in: query
+      required: false
+      description: Sort field, optionally prefixed with "-" for descending. Defaults to "-created_at"; storage appends account ID as the unique tiebreaker.
+      schema:
+        type: string
+        enum: [created_at, -created_at, state, -state]
+        default: -created_at
+    transactionSort:
+      name: sort
+      in: query
+      required: false
+      description: Sort field, optionally prefixed with "-" for descending. Defaults to "-received_at"; storage appends transaction ID as the unique tiebreaker.
+      schema:
+        type: string
+        enum: [received_at, -received_at, expires_at, -expires_at, state, -state]
+        default: -received_at
+    auditEventSort:
+      name: sort
+      in: query
+      required: false
+      description: Sort field, optionally prefixed with "-" for descending. Defaults to "-created_at"; storage appends event ID as the unique tiebreaker.
+      schema:
+        type: string
+        enum: [created_at, -created_at, sequence, -sequence]
+        default: -created_at
+    userSort:
+      name: sort
+      in: query
+      required: false
+      description: Defaults to -created_at; storage appends user_id as the unique tie-breaker.
+      schema:
+        type: string
+        enum: [created_at, -created_at, login, -login]
+        default: -created_at

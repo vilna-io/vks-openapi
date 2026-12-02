@@ -1,0 +1,9 @@
+components:
+  schemas:
+    UnpairedHubPairing:
+      type: object
+      required: [state]
+      properties:
+        state:
+          type: string
+          enum: [unpaired]

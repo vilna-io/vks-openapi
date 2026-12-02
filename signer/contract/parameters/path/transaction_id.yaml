@@ -1,0 +1,10 @@
+components:
+  parameters:
+    TransactionId:
+      name: transaction_id
+      in: path
+      required: true
+      description: The transaction's id — the caller-minted intent id the hub carries as `transaction_id`.
+      schema:
+        type: string
+        format: uuid

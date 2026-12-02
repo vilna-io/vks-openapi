@@ -1,0 +1,22 @@
+components:
+    responses:
+        unauthorized:
+            content:
+                application/problem+json:
+                    example:
+                        code: auth.unauthorized
+                        detail: Authentication required.
+                        status: 401
+                        title: Authentication required.
+                        type: urn:vks:signer:error:auth.unauthorized
+                    schema:
+                        $ref: ../../schemas/common/problems/unauthorized_problem.yaml#/components/schemas/UnauthorizedProblem
+            description: Authentication required.
+            headers:
+                WWW-Authenticate:
+                    description: Generic challenge without diagnostic reason.
+                    required: true
+                    schema:
+                        enum:
+                            - Bearer
+                        type: string

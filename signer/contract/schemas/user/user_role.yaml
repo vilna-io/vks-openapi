@@ -1,0 +1,7 @@
+components:
+    schemas:
+        UserRole:
+            enum:
+                - owner
+                - operator
+            type: string

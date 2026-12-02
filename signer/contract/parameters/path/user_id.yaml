@@ -1,0 +1,10 @@
+components:
+    parameters:
+        UserId:
+            description: Local user identifier.
+            in: path
+            name: user_id
+            required: true
+            schema:
+                format: uuid
+                type: string

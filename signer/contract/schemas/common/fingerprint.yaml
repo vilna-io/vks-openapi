@@ -1,0 +1,6 @@
+components:
+  schemas:
+    Fingerprint:
+      type: string
+      pattern: "^sha256:[0-9a-f]{64}$"
+      description: A stable non-secret fingerprint of public key bytes.

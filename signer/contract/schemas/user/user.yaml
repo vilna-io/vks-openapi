@@ -1,0 +1,34 @@
+components:
+    schemas:
+        User:
+            description: activation_expires_at is present only for pending users. Deleted users remain in history.
+            properties:
+                activation_expires_at:
+                    format: date-time
+                    type: string
+                created_at:
+                    format: date-time
+                    type: string
+                login:
+                    $ref: ../auth/login.yaml#/components/schemas/Login
+                role:
+                    $ref: user_role.yaml#/components/schemas/UserRole
+                status:
+                    $ref: user_status.yaml#/components/schemas/UserStatus
+                totp_enabled:
+                    type: boolean
+                updated_at:
+                    format: date-time
+                    type: string
+                user_id:
+                    format: uuid
+                    type: string
+            required:
+                - user_id
+                - login
+                - role
+                - status
+                - totp_enabled
+                - created_at
+                - updated_at
+            type: object

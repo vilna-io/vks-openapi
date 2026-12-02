@@ -1,0 +1,16 @@
+components:
+    schemas:
+        ConfirmMeTOTPSetupRequest:
+            additionalProperties: false
+            properties:
+                code:
+                    $ref: totp_code.yaml#/components/schemas/TOTPCode
+                confirmation:
+                    $ref: confirmation.yaml#/components/schemas/Confirmation
+                setup_id:
+                    format: uuid
+                    type: string
+            required:
+                - setup_id
+                - code
+            type: object

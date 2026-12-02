@@ -1,0 +1,554 @@
+components:
+  schemas:
+    # EVM views separate the `family` discriminator from the nested action's
+    # `kind`. Combining both discriminators in one object can make generated
+    # encoders emit the same JSON key twice during decode/encode round trips.
+    EVMTransactionView:
+      type: object
+      required: [family, action]
+      description: >-
+        The typed view of one EVM transaction intent: the family, and the action it
+        carries.
+      properties:
+        family:
+          type: string
+          enum: [evm]
+          description: The chain family this view is for — TransactionView's discriminator.
+        action:
+          $ref: "#/components/schemas/EVMActionView"
+
+    # Each action has its own fields. Delegation has no payment block;
+    # sponsor-envelope payment is always self. The family discriminator
+    # belongs to EVMTransactionView; kind discriminates the action.
+    EVMActionView:
+      description: >-
+        What this EVM transaction does, and everything the signer computed about it —
+        one member of the family's own closed action set, named by `kind`.
+      oneOf:
+        - $ref: "#/components/schemas/EVMTransferView"
+        - $ref: "#/components/schemas/EVMContractCallView"
+        - $ref: "#/components/schemas/EVMERC20TransferView"
+        - $ref: "#/components/schemas/EVMERC20ApproveView"
+        - $ref: "#/components/schemas/EVMDelegationView"
+        - $ref: "#/components/schemas/EVMSponsorEnvelopeView"
+        - $ref: "#/components/schemas/EVMSponsorDelegationView"
+      discriminator:
+        propertyName: kind
+        mapping:
+          transfer: "#/components/schemas/EVMTransferView"
+          contract_call: "#/components/schemas/EVMContractCallView"
+          erc20_transfer: "#/components/schemas/EVMERC20TransferView"
+          erc20_approve: "#/components/schemas/EVMERC20ApproveView"
+          delegation: "#/components/schemas/EVMDelegationView"
+          sponsor_envelope: "#/components/schemas/EVMSponsorEnvelopeView"
+          sponsor_delegation: "#/components/schemas/EVMSponsorDelegationView"
+
+    # A plain native-currency transfer, self- or sponsor-paid.
+    EVMTransferView:
+      type: object
+      required: [kind, chain_id, payment, event, built]
+      properties:
+        kind:
+          type: string
+          enum: [transfer]
+          description: This union's own discriminator — a plain native-currency transfer.
+        chain_id:
+          type: string
+          pattern: "^[0-9]+$"
+          maxLength: 20
+          description: The EVM numeric chain id this action was built for — a decimal string for every value, however small; a JSON number cannot carry a uint64 exactly past 2^53.
+        payment:
+          $ref: "#/components/schemas/EVMPayment"
+        event:
+          $ref: "#/components/schemas/EVMTransferEvent"
+        built:
+          description: >-
+            The assembled, unsigned transaction ready to sign. Null exactly
+            when this view's own result form is `ingredient` —
+            a sponsored transfer becomes a signature a sponsor's envelope
+            carries, never a broadcastable transaction of its own.
+          oneOf:
+            - $ref: "#/components/schemas/EVMBuiltTransaction"
+            - type: "null"
+
+    # An ERC-20 token transfer, self- or sponsor-paid.
+    EVMERC20TransferView:
+      type: object
+      required: [kind, chain_id, payment, event, built]
+      properties:
+        kind:
+          type: string
+          enum: [erc20_transfer]
+          description: This union's own discriminator — an ERC-20 token transfer.
+        chain_id:
+          type: string
+          pattern: "^[0-9]+$"
+          maxLength: 20
+          description: The EVM numeric chain id this action was built for — a decimal string for every value, however small; a JSON number cannot carry a uint64 exactly past 2^53.
+        payment:
+          $ref: "#/components/schemas/EVMPayment"
+        event:
+          $ref: "#/components/schemas/EVMERC20TransferEvent"
+        built:
+          description: >-
+            The assembled, unsigned transaction ready to sign. Null exactly
+            when this view's own result form is `ingredient`.
+          oneOf:
+            - $ref: "#/components/schemas/EVMBuiltTransaction"
+            - type: "null"
+
+    # Grants an ERC-20 spending allowance, self- or sponsor-paid.
+    EVMERC20ApproveView:
+      type: object
+      required: [kind, chain_id, payment, event, built]
+      properties:
+        kind:
+          type: string
+          enum: [erc20_approve]
+          description: This union's own discriminator — an ERC-20 spending allowance grant.
+        chain_id:
+          type: string
+          pattern: "^[0-9]+$"
+          maxLength: 20
+          description: The EVM numeric chain id this action was built for — a decimal string for every value, however small; a JSON number cannot carry a uint64 exactly past 2^53.
+        payment:
+          $ref: "#/components/schemas/EVMPayment"
+        event:
+          $ref: "#/components/schemas/EVMERC20ApproveEvent"
+        built:
+          description: >-
+            The assembled, unsigned transaction ready to sign. Null exactly
+            when this view's own result form is `ingredient`.
+          oneOf:
+            - $ref: "#/components/schemas/EVMBuiltTransaction"
+            - type: "null"
+
+    # Revokes the account's EIP-7702 delegate. A sponsor_delegation envelope
+    # carries its authorization tuple and pays gas; this action's required
+    # payment, event and built fields are null, never silently absent.
+    EVMDelegationView:
+      type: object
+      required: [kind, chain_id, payment, event, built]
+      properties:
+        kind:
+          type: string
+          enum: [delegation]
+          description: This union's own discriminator — a revocation of the account's EIP-7702 delegate.
+        chain_id:
+          type: string
+          pattern: "^[0-9]+$"
+          maxLength: 20
+          description: The EVM numeric chain id this action was built for — a decimal string for every value, however small; a JSON number cannot carry a uint64 exactly past 2^53.
+        payment:
+          type: "null"
+          description: >-
+            Always null — a revocation produces an authorization tuple, not
+            a transaction of its own, and never pays gas itself.
+        event:
+          $ref: "#/components/schemas/EVMDelegationEvent"
+        built:
+          type: "null"
+          description: >-
+            Always null — the same authorization tuple's signature is what
+            `sponsor_delegation`'s own envelope carries; `delegation` itself
+            never becomes a broadcastable transaction.
+
+    # A sponsor's envelope for another account's already-decided action
+    # is always self-paid — a sponsor's envelope never chains to a
+    # second sponsor, so `payment` is `EVMSelfPayment` directly, not the
+    # `EVMPayment` union.
+    EVMSponsorEnvelopeView:
+      type: object
+      required: [kind, chain_id, payment, event, built]
+      properties:
+        kind:
+          type: string
+          enum: [sponsor_envelope]
+          description: This union's own discriminator — a sponsor's envelope for another account's action.
+        chain_id:
+          type: string
+          pattern: "^[0-9]+$"
+          maxLength: 20
+          description: The EVM numeric chain id this action was built for — a decimal string for every value, however small; a JSON number cannot carry a uint64 exactly past 2^53.
+        payment:
+          $ref: "#/components/schemas/EVMSelfPayment"
+        event:
+          $ref: "#/components/schemas/EVMSponsorEnvelopeEvent"
+        built:
+          $ref: "#/components/schemas/EVMBuiltTransaction"
+          description: The assembled, unsigned envelope transaction ready to sign — never null, an envelope always broadcasts.
+
+    # A sponsor's envelope for a `delegation` action's own authorization
+    # tuple: always self-paid, just like sponsor_envelope.
+    EVMSponsorDelegationView:
+      type: object
+      required: [kind, chain_id, payment, event, built]
+      properties:
+        kind:
+          type: string
+          enum: [sponsor_delegation]
+          description: This union's own discriminator — a sponsor's envelope for a delegation revocation.
+        chain_id:
+          type: string
+          pattern: "^[0-9]+$"
+          maxLength: 20
+          description: The EVM numeric chain id this action was built for — a decimal string for every value, however small; a JSON number cannot carry a uint64 exactly past 2^53.
+        payment:
+          $ref: "#/components/schemas/EVMSelfPayment"
+        event:
+          $ref: "#/components/schemas/EVMSponsorDelegationEvent"
+        built:
+          $ref: "#/components/schemas/EVMBuiltTransaction"
+          description: The assembled, unsigned envelope transaction ready to sign — never null, an envelope always broadcasts.
+
+    # Who pays for a self- or sponsor-payable EVM action: the
+    # account itself through its own EIP-1559 gas fields, or a sponsor's
+    # envelope through the delegate's own nonce and an optional
+    # authorization hint. `mode` is this union's discriminator, present on
+    # both members so ogen can resolve it without ambiguity. `delegation`
+    # does not use this union at all (its `payment` is pinned `null`); the
+    # two sponsor envelopes use `EVMSelfPayment` directly, never this union.
+    EVMPayment:
+      description: Who pays for this action's gas, and with what nonce.
+      oneOf:
+        - $ref: "#/components/schemas/EVMSelfPayment"
+        - $ref: "#/components/schemas/EVMSponsoredPayment"
+      discriminator:
+        propertyName: mode
+        mapping:
+          self: "#/components/schemas/EVMSelfPayment"
+          sponsored: "#/components/schemas/EVMSponsoredPayment"
+
+    # The account pays for its own action through the EIP-1559 gas
+    # fields the request itself was built with.
+    EVMSelfPayment:
+      type: object
+      required: [mode, nonce, gas_limit, max_fee_per_gas, max_priority_fee_per_gas]
+      properties:
+        mode:
+          type: string
+          enum: [self]
+          description: This union's own discriminator — the account pays for its own action.
+        nonce:
+          type: string
+          pattern: "^[0-9]+$"
+          maxLength: 20
+          description: The account's EVM nonce this transaction was built with — a decimal string for every value, however small; a JSON number cannot carry a uint64 exactly past 2^53.
+        gas_limit:
+          type: string
+          pattern: "^[0-9]+$"
+          maxLength: 20
+          description: Gas limit for the transaction — a decimal string, never scientific notation, for the same reason as nonce.
+        max_fee_per_gas:
+          type: string
+          pattern: "^[0-9]+$"
+          description: >-
+            EIP-1559 fee cap, in wei — a decimal string, never scientific
+            notation. The unit comes from the family, not the field name.
+        max_priority_fee_per_gas:
+          type: string
+          pattern: "^[0-9]+$"
+          description: >-
+            EIP-1559 priority fee, in wei — a decimal string, never
+            scientific notation. The unit comes from the family, not the
+            field name.
+
+    # A sponsor's envelope pays instead: the account's own
+    # EVM nonce is untouched, and what this action spends is
+    # `delegate_nonce` — the delegate contract's own nonce in the account's
+    # storage. `authorization` rides here only on the account's first
+    # sponsored action, before it carries a delegate — required+nullable,
+    # matching `built` and
+    # `event.sponsor_envelope.authorization`: the key is always present, a
+    # caller should not have to tell "no authorization" apart from "not
+    # computed yet".
+    EVMSponsoredPayment:
+      type: object
+      required: [mode, sponsor, delegate_nonce, authorization]
+      properties:
+        mode:
+          type: string
+          enum: [sponsored]
+          description: This union's own discriminator — a sponsor's envelope pays.
+        sponsor:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{40}$"
+          description: The sponsor account's own address — whose envelope carries this action's gas.
+        delegate_nonce:
+          type: string
+          pattern: "^[0-9]+$"
+          maxLength: 20
+          description: >-
+            The delegate contract's own nonce in the account's storage, spent by this action — the account's
+            own EVM nonce is untouched.
+        authorization:
+          description: >-
+            Present only on the account's first sponsored action, before it
+            carries a delegate; null once it does.
+          oneOf:
+            - $ref: "#/components/schemas/EVMAuthorizationHint"
+            - type: "null"
+
+    # The account's own hint that a fresh EIP-7702 authorization tuple rides
+    # alongside a sponsored action: the unsigned half —
+    # `chain_id`, `y_parity`, `r` and `s` are not fields here, they are the
+    # signing ceremony's own output, not something the caller supplies.
+    EVMAuthorizationHint:
+      type: object
+      required: [delegate, account_nonce]
+      properties:
+        delegate:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{40}$"
+          description: The delegate contract's address this hint asks to authorize.
+        account_nonce:
+          type: string
+          pattern: "^[0-9]+$"
+          maxLength: 20
+          description: The account's own EVM nonce this authorization tuple will be signed for — a decimal string for every value, however small; a JSON number cannot carry a uint64 exactly past 2^53.
+
+    # A signed EIP-7702 authorization tuple: the same
+    # nonce the hint named, now accompanied by the signature the MPC session
+    # produced and the chain id it is valid for — a tuple with `chain_id`
+    # `0` would be valid on every network at once, and the family never
+    # builds that.
+    EVMAuthorizationTuple:
+      type: object
+      required: [chain_id, delegate, nonce, y_parity, r, s]
+      properties:
+        chain_id:
+          type: string
+          pattern: "^[0-9]+$"
+          maxLength: 20
+          description: The EVM numeric chain id this tuple is valid for, and only for — a decimal string for every value, however small; a JSON number cannot carry a uint64 exactly past 2^53.
+        delegate:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{40}$"
+          description: The delegate contract's address this tuple authorizes.
+        nonce:
+          type: string
+          pattern: "^[0-9]+$"
+          maxLength: 20
+          description: The account's own EVM nonce this tuple is signed for — a decimal string for every value, however small; a JSON number cannot carry a uint64 exactly past 2^53.
+        y_parity:
+          type: integer
+          enum: [0, 1]
+          description: The signature's recovery parity bit.
+        r:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{64}$"
+          description: The signature's r component, 32 bytes.
+        s:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{64}$"
+          description: The signature's s component, 32 bytes.
+
+    # `event`'s own shape for `transfer` — no `type` discriminator (gate
+    # G-B1 finding A): the view's own `action` already names it, so a
+    # second discriminator saying the same thing never existed as anything
+    # but a redundant key.
+    EVMTransferEvent:
+      type: object
+      required: [to, value]
+      properties:
+        to:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{40}$"
+          description: The recipient's address.
+        value:
+          type: string
+          pattern: "^[0-9]+$"
+          description: >-
+            The transferred amount, in wei — a decimal string. The unit
+            comes from the family, not the field name.
+
+    # `event`'s own shape for `erc20_transfer`. `amount` is the raw integer
+    # in the token's own units, scaled by its decimals, never wei.
+    EVMERC20TransferEvent:
+      type: object
+      required: [token, to, amount]
+      properties:
+        token:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{40}$"
+          description: The ERC-20 token contract's address.
+        to:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{40}$"
+          description: The token recipient's address.
+        amount:
+          type: string
+          pattern: "^[0-9]+$"
+          description: >-
+            The raw integer amount, in the token's own units, never wei — a
+            decimal string.
+
+    # `event`'s own shape for `erc20_approve`. `amount` is the raw allowance
+    # in the token's own units, never wei.
+    EVMERC20ApproveEvent:
+      type: object
+      required: [token, spender, amount]
+      properties:
+        token:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{40}$"
+          description: The ERC-20 token contract's address.
+        spender:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{40}$"
+          description: The address granted the allowance.
+        amount:
+          type: string
+          pattern: "^[0-9]+$"
+          description: >-
+            The raw allowance amount, in the token's own units, never wei —
+            a decimal string.
+
+    # `event`'s own shape for `delegation`. The delegate address is always
+    # 0x0 and never travels here.
+    EVMDelegationEvent:
+      type: object
+      required: [account_nonce]
+      properties:
+        account_nonce:
+          type: string
+          pattern: "^[0-9]+$"
+          maxLength: 20
+          description: The account's own EVM nonce this revocation's authorization tuple is signed for — a decimal string for every value, however small; a JSON number cannot carry a uint64 exactly past 2^53.
+
+    # Sponsorship describes only the authenticated envelope, not carried business facts.
+    EVMSponsorEnvelopeEvent:
+      type: object
+      required: [to, authorization]
+      properties:
+        to:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{40}$"
+          description: The sponsored account's own address.
+        authorization:
+          description: >-
+            The signed authorization tuple, present only when the carried
+            action's own payment included a fresh authorization hint; null
+            otherwise. Always present as a key, never omitted — a caller
+            should not have to tell "no authorization" apart from "not
+            computed yet".
+          oneOf:
+            - $ref: "#/components/schemas/EVMAuthorizationTuple"
+            - type: "null"
+
+    # The event for sponsor_delegation is the
+    # envelope for a revocation, always carrying its tuple: a revocation
+    # with no tuple to broadcast is not a meaningful envelope.
+    EVMSponsorDelegationEvent:
+      type: object
+      required: [to, authorization]
+      properties:
+        to:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{40}$"
+          description: The revoking account's own address.
+        authorization:
+          $ref: "#/components/schemas/EVMAuthorizationTuple"
+
+    # The assembled, unsigned transaction ready for the MPC session to sign.
+    # `type` is the EVM transaction type: 2 (EIP-1559)
+    # when no authorization tuple rides with it, 4 (EIP-7702) when one does
+    # — the standard itself declares a type-4 transaction with an empty
+    # authorization list invalid, so `authorization_list` is always present,
+    # empty when unused.
+    EVMBuiltTransaction:
+      type: object
+      required:
+        [
+          type,
+          to,
+          value,
+          calldata,
+          nonce,
+          gas_limit,
+          max_fee_per_gas,
+          max_priority_fee_per_gas,
+          authorization_list,
+        ]
+      properties:
+        type:
+          type: integer
+          enum: [2, 4]
+          description: The EVM transaction type — 2 (EIP-1559) or 4 (EIP-7702).
+        to:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{40}$"
+          description: The transaction's recipient address.
+        value:
+          type: string
+          pattern: "^[0-9]+$"
+          description: >-
+            Native currency moved by this transaction, in wei — a decimal
+            string.
+        calldata:
+          type: string
+          pattern: "^0x([0-9a-fA-F]{2})*$"
+          description: The transaction's input data, hex-encoded — empty ("0x") for a plain transfer.
+        nonce:
+          type: string
+          pattern: "^[0-9]+$"
+          maxLength: 20
+          description: The account's EVM nonce this transaction was built with — a decimal string for every value, however small; a JSON number cannot carry a uint64 exactly past 2^53.
+        gas_limit:
+          type: string
+          pattern: "^[0-9]+$"
+          maxLength: 20
+          description: Gas limit for the transaction — a decimal string, never scientific notation, for the same reason as nonce.
+        max_fee_per_gas:
+          type: string
+          pattern: "^[0-9]+$"
+          description: EIP-1559 fee cap, in wei — a decimal string.
+        max_priority_fee_per_gas:
+          type: string
+          pattern: "^[0-9]+$"
+          description: EIP-1559 priority fee, in wei — a decimal string.
+        authorization_list:
+          type: array
+          items:
+            $ref: "#/components/schemas/EVMAuthorizationTuple"
+          description: >-
+            The EIP-7702 authorization tuples this transaction carries —
+            empty for a type-2 transaction.
+
+    EVMContractCallView:
+      type: object
+      required: [kind, chain_id, payment, event, built]
+      description: Opaque contract call without ABI decoding or simulation. Attached native value is not a bound on token effects or permission changes.
+      properties:
+        kind:
+          type: string
+          enum: [contract_call]
+        chain_id:
+          type: string
+          pattern: "^[0-9]+$"
+          maxLength: 20
+        payment:
+          $ref: "#/components/schemas/EVMPayment"
+        event:
+          $ref: "#/components/schemas/EVMContractCallEvent"
+        built:
+          description: Unsigned transaction, or null for a sponsored ingredient.
+          oneOf:
+            - $ref: "#/components/schemas/EVMBuiltTransaction"
+            - type: "null"
+    EVMContractCallEvent:
+      type: object
+      required: [to, value, data]
+      properties:
+        to:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{40}$"
+        value:
+          type: string
+          pattern: "^[0-9]+$"
+          maxLength: 78
+          description: Attached native wei; the signer enforces the uint256 range.
+        data:
+          type: string
+          pattern: "^0x([0-9a-fA-F]{2})*$"
+          description: Opaque calldata, including empty 0x.

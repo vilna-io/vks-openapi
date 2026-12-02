@@ -1,0 +1,6 @@
+components:
+    schemas:
+        IssuanceCacheControl:
+            enum:
+                - no-store
+            type: string

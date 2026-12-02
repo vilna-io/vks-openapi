@@ -1,0 +1,12 @@
+components:
+  parameters:
+    limit:
+      name: limit
+      in: query
+      required: false
+      description: Items per page. Values above the service maximum of 100 are clamped, never rejected.
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        default: 30

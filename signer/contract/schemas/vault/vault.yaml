@@ -1,0 +1,35 @@
+components:
+  schemas:
+    Vault:
+      type: object
+      description: >
+        One vault this signer was invited to. The invitation routes return
+        this resource in state `invited`; their `invitation_id` equals `vault_id`.
+      required: [vault_id, state, vault_hash, participants, access_rule, received_at, expires_at]
+      properties:
+        vault_id:
+          type: string
+          format: uuid
+          description: The vault's id, identical to the hub's `vault_id` and to the `invitation_id` in the routes.
+        state:
+          $ref: "./vault_state.yaml#/components/schemas/VaultState"
+        vault_hash:
+          $ref: "../common/hash.yaml#/components/schemas/Hash"
+          description: The vault manifest's hash — what the owner compares out of band before accepting.
+        participants:
+          type: array
+          items:
+            $ref: "./vault_participant.yaml#/components/schemas/VaultParticipant"
+        access_rule:
+          $ref: "./access_rule.yaml#/components/schemas/AccessRule"
+        received_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+          description: End of the acceptance window; a decision landing after it leaves the vault `expired`.
+        decided_at:
+          type: string
+          format: date-time
+          description: When this signer's acceptance or rejection was committed. Absent while `invited`.

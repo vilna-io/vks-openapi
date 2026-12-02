@@ -1,0 +1,13 @@
+components:
+  schemas:
+    HubPairing:
+      oneOf:
+        - $ref: "./unpaired_hub_pairing.yaml#/components/schemas/UnpairedHubPairing"
+        - $ref: "./pending_hub_pairing.yaml#/components/schemas/PendingHubPairing"
+        - $ref: "./paired_hub_pairing.yaml#/components/schemas/PairedHubPairing"
+      discriminator:
+        propertyName: state
+        mapping:
+          unpaired: "./unpaired_hub_pairing.yaml#/components/schemas/UnpairedHubPairing"
+          pending_confirmation: "./pending_hub_pairing.yaml#/components/schemas/PendingHubPairing"
+          paired: "./paired_hub_pairing.yaml#/components/schemas/PairedHubPairing"

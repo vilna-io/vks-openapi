@@ -1,0 +1,40 @@
+components:
+  schemas:
+    RPCSource:
+      type: object
+      required: [chain_gid, source_id]
+      properties:
+        chain_gid:
+          type: string
+          pattern: "^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}$"
+          description: Any syntactically valid CAIP-2 identifier; configuration does not activate signing network support.
+        source_id:
+          type: string
+          format: uuid
+          description: New opaque identity on every complete replacement.
+    ListRPCSourcesResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RPCSource"
+    ReplaceRPCSourceRequest:
+      type: object
+      additionalProperties: false
+      required: [endpoint]
+      description: Complete replacement, not a patch. Omitted headers become empty. All endpoint and header values are secrets and must never be echoed in responses, errors, logs or audit events. No probe is performed on save.
+      properties:
+        endpoint:
+          type: string
+          format: uri
+          pattern: "^https?://"
+          writeOnly: true
+          description: HTTP or HTTPS endpoint, including any credentials, path and query secrets.
+        headers:
+          type: object
+          writeOnly: true
+          additionalProperties:
+            type: string
+          description: HTTP headers; omission means an empty collection, never retention of previous credentials.

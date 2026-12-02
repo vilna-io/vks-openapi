@@ -1,0 +1,34 @@
+post:
+    description: 'Access: authenticated owner. Owner and self deletion forbidden with 422 user.owner_protected. Preserves history, revokes credentials and sessions; login may be reused with a new user_id.'
+    operationId: deleteUser
+    parameters:
+        - $ref: ../../../../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity
+        - $ref: ../../../../parameters/path/user_id.yaml#/components/parameters/UserId
+    requestBody:
+        content:
+            application/json:
+                schema:
+                    $ref: ../../../../schemas/user/delete_user_request.yaml#/components/schemas/DeleteUserRequest
+        required: true
+    responses:
+        "204":
+            description: Successful operation.
+        "400":
+            $ref: ../../../../responses/problems/invalid_request.yaml#/components/responses/invalidRequest
+        "401":
+            $ref: ../../../../responses/problems/unauthorized.yaml#/components/responses/unauthorized
+        "403":
+            $ref: ../../../../responses/problems/forbidden.yaml#/components/responses/forbidden
+        "404":
+            $ref: ../../../../responses/problems/not_found.yaml#/components/responses/notFound
+        "409":
+            $ref: ../../../../responses/problems/conflict.yaml#/components/responses/conflict
+        "422":
+            $ref: ../../../../responses/problems/precondition.yaml#/components/responses/precondition
+        "503":
+            $ref: ../../../../responses/problems/unavailable.yaml#/components/responses/unavailable
+        default:
+            $ref: ../../../../responses/problems/problem.yaml#/components/responses/problem
+    summary: Delete user
+    tags:
+        - local-auth

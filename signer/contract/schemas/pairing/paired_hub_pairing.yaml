@@ -1,0 +1,25 @@
+components:
+  schemas:
+    PairedHubPairing:
+      type: object
+      required: [state, hub_id, identity_public_key, identity_fingerprint, endpoint, paired_at]
+      properties:
+        state:
+          type: string
+          enum: [paired]
+        hub_id:
+          type: string
+          format: uuid
+        identity_public_key:
+          type: string
+          format: byte
+          description: The verified Hub identity public key committed by manager confirmation.
+        identity_fingerprint:
+          $ref: "../common/fingerprint.yaml#/components/schemas/Fingerprint"
+        endpoint:
+          type: string
+          format: uri
+        paired_at:
+          type: string
+          format: date-time
+          description: The time at which the singleton pairing was committed locally.

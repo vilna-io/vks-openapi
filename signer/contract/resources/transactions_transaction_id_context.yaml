@@ -1,0 +1,27 @@
+get:
+  operationId: getTransactionContext
+  summary: Read optional local transaction context
+  description: "Access: authenticated owner or operator. Limited sessions forbidden. Missing transaction is 404. Reads immutable local outpoints only; no URL, method or outpoint query parameters. Optional non-atomic observations never gate bodyless approval or change View."
+  tags: [transaction]
+  parameters:
+    - $ref: "../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
+    - $ref: "../parameters/path/transaction_id.yaml#/components/parameters/TransactionId"
+  responses:
+    "200":
+      description: Optional local observations bound to the immutable intent.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/transaction/transaction_context.yaml#/components/schemas/TransactionContext"
+    "404":
+      $ref: "../responses/problems/not_found.yaml#/components/responses/notFound"
+    "400":
+      $ref: "../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
+    "401":
+      $ref: "../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
+    "403":
+      $ref: "../responses/problems/forbidden.yaml#/components/responses/forbidden"
+    "503":
+      $ref: "../responses/problems/unavailable.yaml#/components/responses/unavailable"
+    default:
+      $ref: "../responses/problems/problem.yaml#/components/responses/problem"

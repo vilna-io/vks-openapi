@@ -1,0 +1,24 @@
+components:
+  schemas:
+    # Typed transaction facts for display and approval. Each family's shape
+    # travels whole; consumers own formatting and localization.
+    # Each member requires a literal `family` discriminator so consumers
+    # select the variant directly rather than inferring it from other fields.
+    #
+    # Each family carries only the family discriminator at this level.
+    # Action facts live under `action`; nested unions own their discriminator
+    # separately so generated encoders never emit a discriminator key twice.
+    TransactionView:
+      description: >-
+        The typed, family-specific view of a transaction intent shown to the
+        manager in place of the retired description lines.
+      oneOf:
+        - $ref: "./evm_transaction_view.yaml#/components/schemas/EVMTransactionView"
+        - $ref: "./tron_transaction_view.yaml#/components/schemas/TronTransactionView"
+        - $ref: "./bitcoin_transaction_view.yaml#/components/schemas/BitcoinTransactionView"
+      discriminator:
+        propertyName: family
+        mapping:
+          evm: "./evm_transaction_view.yaml#/components/schemas/EVMTransactionView"
+          tron: "./tron_transaction_view.yaml#/components/schemas/TronTransactionView"
+          bitcoin: "./bitcoin_transaction_view.yaml#/components/schemas/BitcoinTransactionView"

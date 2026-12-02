@@ -1,0 +1,7 @@
+components:
+  schemas:
+    EnrollmentChallenge:
+      type: string
+      format: byte
+      minLength: 1
+      description: Opaque enrollment bytes retained for anti-substitution confirmation and signing.

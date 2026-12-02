@@ -1,0 +1,18 @@
+components:
+  parameters:
+    vaultStates:
+      name: state
+      in: query
+      required: false
+      style: form
+      explode: true
+      description: >-
+        Filter by signer-local state. Repeated values use OR semantics; duplicates
+        do not duplicate rows. An absent or empty array imposes no state restriction.
+        An empty string or unknown state value is invalid. Filtering applies before
+        pagination, and pager totals describe the filtered collection.
+      schema:
+        type: array
+        maxItems: 4
+        items:
+          $ref: "../../schemas/vault/vault_state.yaml#/components/schemas/VaultState"

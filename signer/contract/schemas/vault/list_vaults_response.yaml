@@ -1,0 +1,12 @@
+components:
+  schemas:
+    ListVaultsResponse:
+      type: object
+      required: [items, pager]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "./vault.yaml#/components/schemas/Vault"
+        pager:
+          $ref: "../common/pager.yaml#/components/schemas/Pager"

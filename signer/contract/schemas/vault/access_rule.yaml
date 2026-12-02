@@ -1,0 +1,26 @@
+components:
+  schemas:
+    AccessRule:
+      type: object
+      description: >
+        The vault access structure carried by the manifest, exposed for display.
+        The signer does not re-derive quorums from this projection.
+      required: [required_signer_ids, additional_signer_ids, threshold_k]
+      properties:
+        required_signer_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Signer ids the rule names as mandatory.
+        additional_signer_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Signer ids eligible for the `threshold_k`-of-N optional set.
+        threshold_k:
+          type: integer
+          format: int64
+          minimum: 0
+          description: How many of `additional_signer_ids` a quorum needs besides every required signer.

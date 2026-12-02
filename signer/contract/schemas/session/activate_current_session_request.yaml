@@ -1,0 +1,14 @@
+components:
+    schemas:
+        ActivateCurrentSessionRequest:
+            additionalProperties: false
+            properties:
+                login:
+                    $ref: ../auth/login.yaml#/components/schemas/Login
+                password:
+                    $ref: ../auth/new_password.yaml#/components/schemas/NewPassword
+                totp:
+                    $ref: ../auth/activation_totp.yaml#/components/schemas/ActivationTOTP
+            required:
+                - password
+            type: object

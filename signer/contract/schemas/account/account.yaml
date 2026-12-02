@@ -1,0 +1,58 @@
+components:
+  schemas:
+    Account:
+      type: object
+      description: >
+        One account of an accepted vault, exposing its address format, chain
+        family, MPC suite, key epoch and signer-local state. This resource
+        does not provide network-specific account parameters.
+      required: [account_id, vault_id, address_format, chain_family, suite, key_epoch, state, created_at, updated_at]
+      properties:
+        account_id:
+          type: string
+          format: uuid
+          description: The account's id, identical to the hub's `account_id`.
+        vault_id:
+          type: string
+          format: uuid
+          description: The accepted vault this account belongs to.
+        address_format:
+          $ref: "../common/address_format.yaml#/components/schemas/AddressFormat"
+        chain_family:
+          $ref: "../common/chain_family.yaml#/components/schemas/ChainFamily"
+        suite:
+          type: string
+          minLength: 1
+          description: The MPC suite this account runs.
+        key_epoch:
+          type: integer
+          format: int64
+          minimum: 0
+          description: The account's key epoch — 0 until its first DKG completes.
+        state:
+          $ref: "./account_state.yaml#/components/schemas/AccountState"
+        public_key:
+          type: string
+          format: byte
+          description: The account's converged public key, encoded per the suite's key profile. Absent until provisioning succeeds.
+        address:
+          type: string
+          minLength: 1
+          description: The single address derived from the public key for this account's address format. Absent until provisioning succeeds.
+        certificate_hash:
+          $ref: "../common/hash.yaml#/components/schemas/Hash"
+          description: The published account certificate's hash. Absent until the account is certified.
+        failure_code:
+          type: string
+          minLength: 1
+          description: A stable `entity.reason` code naming why this account reached `failed`. Absent otherwise.
+        failure_detail:
+          type: string
+          minLength: 1
+          description: A human-readable companion to `failure_code`. Absent otherwise.
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time

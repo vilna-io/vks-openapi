@@ -1,0 +1,22 @@
+components:
+    schemas:
+        ActivationRequiredSessionFlow:
+            description: Policy downgrade required to optional preserves limited setup; disabled revokes. GET never auto-elevates.
+            properties:
+                activation_expires_at:
+                    format: date-time
+                    type: string
+                can_change_login:
+                    type: boolean
+                state:
+                    enum:
+                        - activation_required
+                    type: string
+                totp_policy:
+                    $ref: ../auth/totp_policy.yaml#/components/schemas/TOTPPolicy
+            required:
+                - state
+                - totp_policy
+                - can_change_login
+                - activation_expires_at
+            type: object
