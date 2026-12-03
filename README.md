@@ -29,6 +29,18 @@ See the [signer reference](signer/README.md).
 
 ## Compatibility
 
+The signer module retains Go 1.26.6 as its consumer minimum; owner checks use
+the pinned Go 1.27.4 toolchain. Compatibility exception: ogen's generator and
+runtime remain together on 1.26.0. The evaluated latest candidate, 1.27.0,
+changes generated HTTP error handling, so this refresh retains the baseline
+transport and binding API rather than adding compatibility shims. Redocly
+2.87.0 remains selected for bundling and linting.
+
+A future transport migration must qualify request/response and error behavior
+with every consumer before advancing ogen. After changing generator dependencies,
+run root `mise run generate`, then `mise run check` to qualify the regenerated
+bindings before publication.
+
 `BASELINE_REF` selects a locally available full commit SHA for compatibility checks.
 A missing requested base or a Git/diff failure is fatal. The optional base argument
 to `mise run -C signer version:gate -- <base>` takes precedence. Without either

@@ -1,7 +1,7 @@
 [tools]
 go = "1.27.4"
 node = "26.14.0"
-"npm:@redocly/cli" = "2.86.0"
+"npm:@redocly/cli" = "2.87.0"
 "go:github.com/oasdiff/oasdiff" = "1.41.0"
 "go:golang.org/x/exp/cmd/gorelease" = "0.0.0-20261201173642-769317750722"
 
