@@ -4,7 +4,7 @@ info:
   license:
     name: Apache 2.0
     identifier: Apache-2.0
-  version: 0.14.0
+  version: 0.15.0
   description: |
     HTTP API for local signer management with bearer authentication. The client supplies the signer instance's server URL.
 servers:
@@ -48,6 +48,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StatusResponse'
+        '400':
+          $ref: '#/components/responses/invalidRequest'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        default:
+          $ref: '#/components/responses/problem'
+  /hub-support:
+    get:
+      operationId: getHubSupport
+      summary: Get Hub support state
+      description: 'Read how the coordination hub currently supports this signer''s release: the release and capabilities the signer announced, the hub''s last answer and the latest verified support policy. The data comes from the coordination hub, is verified with the hub key pinned at pairing, and is informational. Access: authenticated owner or operator. Limited sessions forbidden.'
+      tags:
+        - status
+      parameters:
+        - $ref: '#/components/parameters/SignerActivity'
+      responses:
+        '200':
+          description: The current Hub support state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HubSupportResponse'
         '400':
           $ref: '#/components/responses/invalidRequest'
         '401':
@@ -1821,6 +1847,127 @@ components:
           type: string
         instance:
           type: string
+    ReleaseVersion:
+      type: string
+      pattern: ^(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})$
+      description: A release as `MAJOR.MINOR.PATCH` without a prefix, each number at most 999999. `0.0.0` marks a development build.
+    Capability:
+      type: string
+      maxLength: 64
+      pattern: ^[a-z][a-z0-9]*(\.[a-z0-9]+)+\.v[1-9][0-9]*$
+      description: A capability identifier such as `transaction.sign.v1`.
+    HubSupportPolicyLine:
+      type: object
+      description: The support terms for one minor release line.
+      required:
+        - line
+        - released_at
+        - latest_patch
+      properties:
+        line:
+          type: string
+          pattern: ^(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})$
+          description: The minor release line as `MAJOR.MINOR`.
+        released_at:
+          type: string
+          format: date-time
+          description: When the first release of this line was published.
+        supported_until:
+          type: string
+          format: date-time
+          description: When support for this line ends. Absent while no end is announced.
+        latest_patch:
+          type: integer
+          minimum: 0
+          maximum: 999999
+          description: The latest patch number of this line.
+        minimum_patch:
+          type: integer
+          minimum: 0
+          maximum: 999999
+          description: The lowest patch number of this line the hub accepts. Absent when the line has no minimum.
+        minimum_patch_from:
+          type: string
+          format: date-time
+          description: When `minimum_patch` takes effect. Absent when it applies already.
+        detail:
+          type: string
+          maxLength: 256
+          description: A human-readable note about this line.
+    HubSupportPolicy:
+      type: object
+      description: The latest support policy fetched from the coordination hub and verified with the hub key pinned at pairing. Absent until one is verified.
+      required:
+        - issued_at
+        - lines
+      properties:
+        issued_at:
+          type: string
+          format: date-time
+          description: When the hub issued this policy.
+        lines:
+          type: array
+          maxItems: 64
+          items:
+            $ref: '#/components/schemas/HubSupportPolicyLine'
+    HubSupport:
+      type: object
+      description: |
+        How the coordination hub supports this signer's release. The data comes from the coordination hub, is verified with the hub key pinned at pairing, and is informational: it never changes what the signer runs. Clients ignore unknown members.
+      required:
+        - state
+        - update_required
+      properties:
+        release_version:
+          $ref: '#/components/schemas/ReleaseVersion'
+          description: The release this signer announced to the hub. Absent before the first connection attempt that announced one.
+        capabilities:
+          type: array
+          maxItems: 64
+          description: The capabilities this signer announced to the hub. Absent before the first connection attempt that announced them.
+          items:
+            $ref: '#/components/schemas/Capability'
+        hub_release_version:
+          $ref: '#/components/schemas/ReleaseVersion'
+          description: The coordination hub's release from its last accepted hello. Absent until the hub has accepted one.
+        state:
+          type: string
+          description: |
+            How the hub rates this signer's release: `supported`, `update_available`, `update_required`, or `unknown` while the hub has not answered yet. New values may be added; treat an unrecognized value as `unknown`.
+        latest_release:
+          $ref: '#/components/schemas/ReleaseVersion'
+          description: The latest release, as the hub sent it in its last status or refusal.
+        minimum_release:
+          $ref: '#/components/schemas/ReleaseVersion'
+          description: The lowest release the hub accepts, as it sent it in its last status or refusal.
+        supported_until:
+          type: string
+          format: date-time
+          description: When support for this signer's release line ends, as the hub sent it in its last status or refusal.
+        update_required:
+          type: boolean
+          description: Whether the hub requires this signer to update before it can connect.
+        reason:
+          type: string
+          maxLength: 64
+          description: A short machine-readable reason, as the hub sent it in its last status or refusal.
+        detail:
+          type: string
+          maxLength: 256
+          description: A human-readable explanation, as the hub sent it in its last status or refusal.
+        observed_at:
+          type: string
+          format: date-time
+          description: When the hub last answered. Absent while `state` is `unknown`.
+        policy:
+          $ref: '#/components/schemas/HubSupportPolicy'
+    HubSupportResponse:
+      type: object
+      required:
+        - item
+      properties:
+        item:
+          $ref: '#/components/schemas/HubSupport'
     Settings:
       type: object
       required:

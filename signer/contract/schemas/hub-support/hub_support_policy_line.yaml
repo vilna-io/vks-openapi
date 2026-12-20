@@ -1,0 +1,37 @@
+components:
+  schemas:
+    HubSupportPolicyLine:
+      type: object
+      description: The support terms for one minor release line.
+      required: [line, released_at, latest_patch]
+      properties:
+        line:
+          type: string
+          pattern: "^(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})$"
+          description: The minor release line as `MAJOR.MINOR`.
+        released_at:
+          type: string
+          format: date-time
+          description: When the first release of this line was published.
+        supported_until:
+          type: string
+          format: date-time
+          description: When support for this line ends. Absent while no end is announced.
+        latest_patch:
+          type: integer
+          minimum: 0
+          maximum: 999999
+          description: The latest patch number of this line.
+        minimum_patch:
+          type: integer
+          minimum: 0
+          maximum: 999999
+          description: The lowest patch number of this line the hub accepts. Absent when the line has no minimum.
+        minimum_patch_from:
+          type: string
+          format: date-time
+          description: When `minimum_patch` takes effect. Absent when it applies already.
+        detail:
+          type: string
+          maxLength: 256
+          description: A human-readable note about this line.

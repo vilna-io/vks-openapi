@@ -30,6 +30,7 @@ var expectedResourceRefs = map[string]string{
 	"/auth-settings":                        "./resources/auth-settings/index.yaml",
 
 	"/status":                                     "./resources/status.yaml",
+	"/hub-support":                                "./resources/hub-support.yaml",
 	"/settings":                                   "./resources/settings.yaml",
 	"/settings/rpc-sources":                       "./resources/settings_rpc_sources.yaml",
 	"/settings/rpc-sources/{chain_gid}":           "./resources/settings_rpc_sources_chain_gid.yaml",
@@ -72,6 +73,7 @@ var expectedOperationIDs = map[string]string{
 	"PUT /auth-settings":                         "updateAuthSettings",
 
 	"GET /status":                                         "getStatus",
+	"GET /hub-support":                                    "getHubSupport",
 	"GET /settings":                                       "getSettings",
 	"PUT /settings":                                       "updateSettings",
 	"GET /settings/rpc-sources":                           "listRPCSources",

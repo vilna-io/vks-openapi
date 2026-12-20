@@ -1,0 +1,6 @@
+components:
+  schemas:
+    ReleaseVersion:
+      type: string
+      pattern: "^(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})$"
+      description: A release as `MAJOR.MINOR.PATCH` without a prefix, each number at most 999999. `0.0.0` marks a development build.

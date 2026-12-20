@@ -1,0 +1,24 @@
+get:
+  operationId: getHubSupport
+  summary: Get Hub support state
+  description: "Read how the coordination hub currently supports this signer's release: the release and capabilities the signer announced, the hub's last answer and the latest verified support policy. The data comes from the coordination hub, is verified with the hub key pinned at pairing, and is informational. Access: authenticated owner or operator. Limited sessions forbidden."
+  tags: [status]
+  parameters:
+    - $ref: "../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
+  responses:
+    "401":
+      $ref: "../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
+    "403":
+      $ref: "../responses/problems/forbidden.yaml#/components/responses/forbidden"
+    "200":
+      description: The current Hub support state.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/hub-support/hub_support_response.yaml#/components/schemas/HubSupportResponse"
+    "400":
+      $ref: "../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
+    "503":
+      $ref: "../responses/problems/unavailable.yaml#/components/responses/unavailable"
+    default:
+      $ref: "../responses/problems/problem.yaml#/components/responses/problem"

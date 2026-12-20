@@ -1,0 +1,7 @@
+components:
+  schemas:
+    Capability:
+      type: string
+      maxLength: 64
+      pattern: "^[a-z][a-z0-9]*(\\.[a-z0-9]+)+\\.v[1-9][0-9]*$"
+      description: A capability identifier such as `transaction.sign.v1`.
