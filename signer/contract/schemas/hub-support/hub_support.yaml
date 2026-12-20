@@ -19,16 +19,17 @@ components:
             $ref: "./capability.yaml#/components/schemas/Capability"
         hub_release_version:
           $ref: "./release_version.yaml#/components/schemas/ReleaseVersion"
-          description: The coordination hub's release from its last accepted hello. Absent until the hub has accepted one.
+          description: The coordination hub's release, from its last answer when that answer accepted the signer. Absent until the hub has accepted it and after a refusal.
         state:
           type: string
           description: >
             How the hub rates this signer's release: `supported`, `update_available`,
-            `update_required`, or `unknown` while the hub has not answered yet.
-            New values may be added; treat an unrecognized value as `unknown`.
+            `update_required`, or `unknown` while the hub has not answered yet or when its
+            last answer carries a state this signer does not recognize (`observed_at` tells
+            the two apart). New values may be added; treat an unrecognized value as `unknown`.
         latest_release:
           $ref: "./release_version.yaml#/components/schemas/ReleaseVersion"
-          description: The latest release, as the hub sent it in its last status or refusal.
+          description: The latest release, as the hub sent it in its last status. Absent after a refusal.
         minimum_release:
           $ref: "./release_version.yaml#/components/schemas/ReleaseVersion"
           description: The lowest release the hub accepts, from its last refusal. Present when `state` is `update_required`.
@@ -55,6 +56,6 @@ components:
         observed_at:
           type: string
           format: date-time
-          description: When the hub last answered. Absent while `state` is `unknown`.
+          description: When the hub last answered. Absent until the hub has answered.
         policy:
           $ref: "./hub_support_policy.yaml#/components/schemas/HubSupportPolicy"
