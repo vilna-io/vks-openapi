@@ -1,0 +1,8 @@
+components:
+  schemas:
+    HubSupportResponse:
+      type: object
+      required: [item]
+      properties:
+        item:
+          $ref: "./hub_support.yaml#/components/schemas/HubSupport"

@@ -1,0 +1,60 @@
+components:
+  schemas:
+    HubSupport:
+      type: object
+      description: >
+        How the coordination hub supports this signer's release. The data comes from the
+        coordination hub, is verified with the hub key pinned at pairing, and is
+        informational: it never changes what the signer runs. Clients ignore unknown members.
+      required: [state, update_required]
+      properties:
+        release_version:
+          $ref: "./release_version.yaml#/components/schemas/ReleaseVersion"
+          description: The release this signer announced to the hub. Absent before the first connection attempt that announced one.
+        capabilities:
+          type: array
+          maxItems: 64
+          description: The capabilities this signer announced to the hub. Absent before the first connection attempt that announced them.
+          items:
+            $ref: "./capability.yaml#/components/schemas/Capability"
+        hub_release_version:
+          $ref: "./release_version.yaml#/components/schemas/ReleaseVersion"
+          description: The coordination hub's release from its last accepted hello. Absent until the hub has accepted one.
+        state:
+          type: string
+          description: >
+            How the hub rates this signer's release: `supported`, `update_available`,
+            `update_required`, or `unknown` while the hub has not answered yet.
+            New values may be added; treat an unrecognized value as `unknown`.
+        latest_release:
+          $ref: "./release_version.yaml#/components/schemas/ReleaseVersion"
+          description: The latest release, as the hub sent it in its last status or refusal.
+        minimum_release:
+          $ref: "./release_version.yaml#/components/schemas/ReleaseVersion"
+          description: The lowest release the hub accepts, from its last refusal. Present when `state` is `update_required`.
+        supported_until:
+          type: string
+          format: date-time
+          description: >
+            Moment after which the hub refuses this signer's release, from its last status. Absent
+            when no end is scheduled and when the release is already refused.
+        update_required:
+          type: boolean
+          description: >
+            True when an update is mandatory: the hub already refuses this release (`state` is
+            `update_required`), or the signer still connects but a mandatory update is scheduled
+            and `supported_until` is its deadline. Use `state` to tell the two apart.
+        reason:
+          type: string
+          maxLength: 64
+          description: A short machine-readable reason, as the hub sent it in its last status or refusal.
+        detail:
+          type: string
+          maxLength: 256
+          description: A human-readable explanation, as the hub sent it in its last status or refusal.
+        observed_at:
+          type: string
+          format: date-time
+          description: When the hub last answered. Absent while `state` is `unknown`.
+        policy:
+          $ref: "./hub_support_policy.yaml#/components/schemas/HubSupportPolicy"

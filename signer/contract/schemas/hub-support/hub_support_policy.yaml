@@ -1,0 +1,16 @@
+components:
+  schemas:
+    HubSupportPolicy:
+      type: object
+      description: The latest support policy fetched from the coordination hub and verified with the hub key pinned at pairing. Absent until one is verified.
+      required: [issued_at, lines]
+      properties:
+        issued_at:
+          type: string
+          format: date-time
+          description: When the hub issued this policy.
+        lines:
+          type: array
+          maxItems: 64
+          items:
+            $ref: "./hub_support_policy_line.yaml#/components/schemas/HubSupportPolicyLine"

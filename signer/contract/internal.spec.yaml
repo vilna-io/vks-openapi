@@ -41,6 +41,8 @@ tags:
 paths:
   /status:
     $ref: "./resources/status.yaml"
+  /hub-support:
+    $ref: "./resources/hub-support.yaml"
   /settings:
     $ref: "./resources/settings.yaml"
   /settings/rpc-sources:
