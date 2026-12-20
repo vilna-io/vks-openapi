@@ -4419,11 +4419,15 @@ type HubSupport struct {
 	State string `json:"state"`
 	// The latest release, as the hub sent it in its last status or refusal.
 	LatestRelease OptReleaseVersion `json:"latest_release"`
-	// The lowest release the hub accepts, as it sent it in its last status or refusal.
+	// The lowest release the hub accepts, from its last refusal. Present when `state` is
+	// `update_required`.
 	MinimumRelease OptReleaseVersion `json:"minimum_release"`
-	// When support for this signer's release line ends, as the hub sent it in its last status or refusal.
+	// Moment after which the hub refuses this signer's release, from its last status. Absent when no end
+	// is scheduled and when the release is already refused.
 	SupportedUntil OptDateTime `json:"supported_until"`
-	// Whether the hub requires this signer to update before it can connect.
+	// True when an update is mandatory: the hub already refuses this release (`state` is
+	// `update_required`), or the signer still connects but a mandatory update is scheduled and
+	// `supported_until` is its deadline. Use `state` to tell the two apart.
 	UpdateRequired bool `json:"update_required"`
 	// A short machine-readable reason, as the hub sent it in its last status or refusal.
 	Reason OptString `json:"reason"`
@@ -4596,7 +4600,7 @@ type HubSupportPolicyLine struct {
 	LatestPatch int `json:"latest_patch"`
 	// The lowest patch number of this line the hub accepts. Absent when the line has no minimum.
 	MinimumPatch OptInt `json:"minimum_patch"`
-	// When `minimum_patch` takes effect. Absent when it applies already.
+	// When `minimum_patch` takes effect. Present together with `minimum_patch`.
 	MinimumPatchFrom OptDateTime `json:"minimum_patch_from"`
 	// A human-readable note about this line.
 	Detail OptString `json:"detail"`

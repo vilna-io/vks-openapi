@@ -30,7 +30,7 @@ components:
         minimum_patch_from:
           type: string
           format: date-time
-          description: When `minimum_patch` takes effect. Absent when it applies already.
+          description: When `minimum_patch` takes effect. Present together with `minimum_patch`.
         detail:
           type: string
           maxLength: 256

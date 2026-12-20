@@ -31,14 +31,19 @@ components:
           description: The latest release, as the hub sent it in its last status or refusal.
         minimum_release:
           $ref: "./release_version.yaml#/components/schemas/ReleaseVersion"
-          description: The lowest release the hub accepts, as it sent it in its last status or refusal.
+          description: The lowest release the hub accepts, from its last refusal. Present when `state` is `update_required`.
         supported_until:
           type: string
           format: date-time
-          description: When support for this signer's release line ends, as the hub sent it in its last status or refusal.
+          description: >
+            Moment after which the hub refuses this signer's release, from its last status. Absent
+            when no end is scheduled and when the release is already refused.
         update_required:
           type: boolean
-          description: Whether the hub requires this signer to update before it can connect.
+          description: >
+            True when an update is mandatory: the hub already refuses this release (`state` is
+            `update_required`), or the signer still connects but a mandatory update is scheduled
+            and `supported_until` is its deadline. Use `state` to tell the two apart.
         reason:
           type: string
           maxLength: 64
