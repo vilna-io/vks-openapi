@@ -10,11 +10,11 @@ components:
       properties:
         release_version:
           $ref: "./release_version.yaml#/components/schemas/ReleaseVersion"
-          description: The release this signer announced to the hub. Absent before the first connection attempt that announced one.
+          description: The release this signer announced to the hub. Absent until the hub has answered a hello that announced one.
         capabilities:
           type: array
           maxItems: 64
-          description: The capabilities this signer announced to the hub. Absent before the first connection attempt that announced them.
+          description: The capabilities this signer announced to the hub. Absent until the hub has answered a hello that announced them.
           items:
             $ref: "./capability.yaml#/components/schemas/Capability"
         hub_release_version:
