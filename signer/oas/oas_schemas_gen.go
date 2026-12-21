@@ -4405,10 +4405,10 @@ func (s *HubPairingState) UnmarshalText(data []byte) error {
 // signer runs. Clients ignore unknown members.
 // Ref: #/components/schemas/HubSupport
 type HubSupport struct {
-	// The release this signer announced to the hub. Absent before the first connection attempt that
+	// The release this signer announced to the hub. Absent until the hub has answered a hello that
 	// announced one.
 	ReleaseVersion OptReleaseVersion `json:"release_version"`
-	// The capabilities this signer announced to the hub. Absent before the first connection attempt that
+	// The capabilities this signer announced to the hub. Absent until the hub has answered a hello that
 	// announced them.
 	Capabilities []Capability `json:"capabilities"`
 	// The coordination hub's release, from its last answer when that answer accepted the signer. Absent
