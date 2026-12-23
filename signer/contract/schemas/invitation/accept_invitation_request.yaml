@@ -1,0 +1,39 @@
+components:
+  schemas:
+    AcceptInvitationRequest:
+      type: object
+      additionalProperties: false
+      description: >
+        The managers' confirmations for accepting a later vault version. For kind
+        `replacement` every field is required, and a missing or false confirmation is
+        refused with `invitation.marks_missing`. For kind `vault` the body may be omitted
+        and is ignored when sent.
+      properties:
+        version_hash_confirmed:
+          $ref: "../common/hash.yaml#/components/schemas/Hash"
+          description: >
+            The version hash the managers confirmed with the administrators of every other
+            participant. Must equal the invitation's `vault_hash`.
+        new_holders_confirmed:
+          type: boolean
+          description: >
+            Must be `true`: the managers confirmed with their administrators that the
+            fingerprints of every new holder are the ones those nodes show.
+        removed_participants_confirmed:
+          type: array
+          description: >
+            Exactly the invitation's `removed_participants`: for each one, its administrator,
+            or the vault owner when that administrator is unreachable, confirmed that the
+            node is lost or leaves with this version.
+          items:
+            type: string
+            format: uuid
+        accounts_losing_signing_confirmed:
+          type: array
+          description: >
+            Exactly the invitation's `accounts_losing_signing`: the managers confirm that these
+            accounts lose signing once this version is in force. A list that differs is refused
+            with `invitation.accounts_unconfirmed`.
+          items:
+            type: string
+            format: uuid

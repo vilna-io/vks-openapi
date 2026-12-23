@@ -28,9 +28,9 @@ tags:
   - name: hub-pairing
     description: The singleton verified relationship between this signer and one Hub.
   - name: invitation
-    description: Incoming vault invitations and local manager decisions.
+    description: Vault versions this signer is asked to decide on, and local manager decisions.
   - name: vault
-    description: Read-only projections of vaults this signer holds a share in.
+    description: Vaults this signer holds a share in, and the owner's confirmation of a removal.
   - name: account
     description: Read-only projections of accounts this signer holds shares for.
   - name: transaction
@@ -64,10 +64,14 @@ paths:
     $ref: "./resources/invitations_invitation_id_actions_accept.yaml"
   /invitations/{invitation_id}/actions/reject:
     $ref: "./resources/invitations_invitation_id_actions_reject.yaml"
+  /invitations/{invitation_id}/actions/revoke:
+    $ref: "./resources/invitations_invitation_id_actions_revoke.yaml"
   /vaults:
     $ref: "./resources/vaults.yaml"
   /vaults/{vault_id}:
     $ref: "./resources/vaults_vault_id.yaml"
+  /vaults/{vault_id}/actions/confirm-removal:
+    $ref: "./resources/vaults_vault_id_actions_confirm_removal.yaml"
   /accounts:
     $ref: "./resources/accounts.yaml"
   /accounts/{account_id}:

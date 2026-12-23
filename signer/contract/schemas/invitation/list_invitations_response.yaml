@@ -1,0 +1,13 @@
+components:
+  schemas:
+    ListInvitationsResponse:
+      type: object
+      description: One page of invitations of both kinds, in every state the filter admits.
+      required: [items, pager]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "./invitation.yaml#/components/schemas/Invitation"
+        pager:
+          $ref: "../common/pager.yaml#/components/schemas/Pager"

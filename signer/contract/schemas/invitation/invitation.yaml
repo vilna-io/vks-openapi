@@ -1,0 +1,110 @@
+components:
+  schemas:
+    Invitation:
+      type: object
+      description: >
+        One vault version this signer was asked to decide on. Kind `vault` is the first
+        version of a vault, the invitation to join it; its `invitation_id` equals its
+        `vault_id`. Kind `replacement` is a later version that changes holders of some
+        seats of the previous version, including one that brings this signer into an
+        existing vault; it has its own `invitation_id`. A version is in force only once
+        every participant accepted it. Clients ignore unknown members.
+      required:
+        - invitation_id
+        - kind
+        - vault_id
+        - sequence
+        - vault_hash
+        - state
+        - seats
+        - removed_participants
+        - warnings
+        - accounts_losing_signing
+        - access_rule
+        - received_at
+        - expires_at
+      properties:
+        invitation_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          description: >
+            Known values: `vault` (the first version of a vault) and `replacement` (a later
+            version). New values may be added; do not offer a decision on an unrecognized kind.
+        vault_id:
+          type: string
+          format: uuid
+        sequence:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 63
+          description: The version's depth in the vault's chain of versions; 0 for the first version.
+        vault_hash:
+          $ref: "../common/hash.yaml#/components/schemas/Hash"
+          description: >
+            The hash of this version's manifest. Before accepting, confirm with the
+            administrators of the other participants that every one of them shows the same hash.
+        previous_vault_hash:
+          $ref: "../common/hash.yaml#/components/schemas/Hash"
+          description: The hash of the version this one replaces. Present for kind `replacement`.
+        state:
+          $ref: "./invitation_state.yaml#/components/schemas/InvitationState"
+        seats:
+          type: array
+          description: Every seat of this version with its holder, and its previous holder where it changes.
+          items:
+            $ref: "./invitation_seat.yaml#/components/schemas/InvitationSeat"
+        removed_participants:
+          type: array
+          description: >
+            Signer ids of the participants of the previous version that this version removes.
+            Empty for kind `vault`.
+          items:
+            type: string
+            format: uuid
+        warnings:
+          type: array
+          items:
+            $ref: "./invitation_warning.yaml#/components/schemas/InvitationWarning"
+        accounts_losing_signing:
+          type: array
+          description: >
+            Ids of this vault's accounts that would lose signing once this version is in force:
+            the holders that keep their seats would no longer satisfy the access rule of the
+            account's own version. This signer computes the list from its own certificates.
+            Accepting requires confirming exactly this list. Empty for kind `vault`.
+          items:
+            type: string
+            format: uuid
+        access_rule:
+          $ref: "../vault/access_rule.yaml#/components/schemas/AccessRule"
+        received_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+          description: The deadline for decisions on this version, by this signer's clock.
+        decision:
+          type: string
+          enum: [accepted, rejected]
+          description: This signer's decision on the version. Absent until one is recorded.
+        decided_at:
+          type: string
+          format: date-time
+          description: When this signer's decision was recorded. Absent until one is recorded.
+        revoked_at:
+          type: string
+          format: date-time
+          description: When this signer's managers revoked the acceptance. The acceptance itself stays signed.
+        expiry_notice:
+          $ref: "./expiry_notice.yaml#/components/schemas/ExpiryNotice"
+        revocable_from:
+          type: string
+          format: date-time
+          description: >
+            The earliest moment, 20 minutes after `expires_at`, at which this signer allows
+            its managers to revoke the acceptance. Present while the invitation is accepted,
+            not final and not withdrawn; a revocation also needs the hub's expiry notice.

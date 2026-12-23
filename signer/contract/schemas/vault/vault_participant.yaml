@@ -3,11 +3,14 @@ components:
     VaultParticipant:
       type: object
       description: One co-participant of a vault as its manifest names it.
-      required: [signer_id, required, identity_fingerprint, encryption_fingerprint]
+      required: [signer_id, seat, required, identity_fingerprint, encryption_fingerprint]
       properties:
         signer_id:
           type: string
           format: uuid
+        seat:
+          type: string
+          description: The seat this participant holds, in the same form as `InvitationSeat.seat`.
         required:
           type: boolean
           description: Whether the access rule names this participant as mandatory.

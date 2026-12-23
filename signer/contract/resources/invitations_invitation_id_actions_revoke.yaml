@@ -1,0 +1,48 @@
+post:
+  operationId: revokeInvitation
+  summary: Revoke acceptance
+  description: >
+    Revoke this signer's acceptance of a version that cannot become final because a
+    participant did not accept it and will not. The signer signs a rejection and the
+    version is withdrawn for it. The acceptance itself stays signed: if the hub holds every
+    acceptance, the version can still become final for participants that never see the
+    rejection. Never revoke a version that every participant in fact accepted; wait for it
+    to become final instead.
+    Allowed only for an accepted invitation that is neither final nor withdrawn, after the
+    hub's expiry notice arrived and from `revocable_from` on.
+    Problems: 404 `invitation.not_found`; 422 `invitation.marks_missing` when
+    `participants_checked` is not `true`, and `invitation.revocation_not_allowed` with
+    `detail` naming the reason: `final`, `withdrawn`, `no_expiry_notice`,
+    `too_early` or `not_accepted`.
+    Access: authenticated owner only. Operator and limited sessions forbidden.
+  tags: [invitation]
+  parameters:
+    - $ref: "../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
+    - $ref: "../parameters/path/invitation_id.yaml#/components/parameters/InvitationId"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../schemas/invitation/revoke_invitation_request.yaml#/components/schemas/RevokeInvitationRequest"
+  responses:
+    "401":
+      $ref: "../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
+    "403":
+      $ref: "../responses/problems/forbidden.yaml#/components/responses/forbidden"
+    "200":
+      description: The invitation after the revocation was committed.
+      content:
+        application/json:
+          schema:
+            $ref: "../schemas/invitation/invitation_response.yaml#/components/schemas/InvitationResponse"
+    "400":
+      $ref: "../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
+    "404":
+      $ref: "../responses/problems/not_found.yaml#/components/responses/notFound"
+    "422":
+      $ref: "../responses/problems/precondition.yaml#/components/responses/precondition"
+    "503":
+      $ref: "../responses/problems/unavailable.yaml#/components/responses/unavailable"
+    default:
+      $ref: "../responses/problems/problem.yaml#/components/responses/problem"

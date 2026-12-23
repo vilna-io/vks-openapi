@@ -3,19 +3,35 @@ components:
     Vault:
       type: object
       description: >
-        One vault this signer was invited to. The invitation routes return
-        this resource in state `invited`; their `invitation_id` equals `vault_id`.
-      required: [vault_id, state, vault_hash, participants, access_rule, received_at, expires_at]
+        One vault this signer was invited to or holds a share in. Its fields from
+        `vault_hash` to `decided_at` describe the vault's first version and this
+        signer's decision on it; the later-version fields describe where the vault
+        stands now. Clients ignore unknown members.
+      required:
+        - vault_id
+        - state
+        - vault_hash
+        - participants
+        - access_rule
+        - received_at
+        - expires_at
+        - sequence
+        - own_seat
+        - membership
+        - replacement_in_progress
+        - version_conflict
+        - restored_from_backup
+        - removal_offers
       properties:
         vault_id:
           type: string
           format: uuid
-          description: The vault's id, identical to the hub's `vault_id` and to the `invitation_id` in the routes.
+          description: The vault's id, identical to the hub's `vault_id` and to the `invitation_id` of its first version.
         state:
           $ref: "./vault_state.yaml#/components/schemas/VaultState"
         vault_hash:
           $ref: "../common/hash.yaml#/components/schemas/Hash"
-          description: The vault manifest's hash — what the owner compares out of band before accepting.
+          description: The first version's manifest hash — what the owner compares out of band before accepting.
         participants:
           type: array
           items:
@@ -33,3 +49,45 @@ components:
           type: string
           format: date-time
           description: When this signer's acceptance or rejection was committed. Absent while `invited`.
+        sequence:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 63
+          description: The depth of this signer's current version of the vault; 0 until a later version is in force.
+        current_vault_hash:
+          $ref: "../common/hash.yaml#/components/schemas/Hash"
+          description: >
+            The hash of this signer's current version, the latest one in force for it.
+            Absent while no version is in force for this signer.
+        own_seat:
+          type: string
+          description: The seat this signer holds in the vault, in the same form as `InvitationSeat.seat`.
+        membership:
+          type: string
+          description: >
+            Known values: `member`, this signer holds its seat in the current version;
+            `replaced`, a version in force gave this signer's seat to another holder and
+            this signer no longer takes part in the vault. New values may be added.
+        replacement_in_progress:
+          type: boolean
+          description: A later version of this vault is proposed and is neither final nor withdrawn for this signer.
+        version_conflict:
+          type: boolean
+          description: >
+            This signer saw proof that a version it had withdrawn became final for other
+            participants. It keeps signing with its own current version and considers no
+            later version of this vault.
+        restored_from_backup:
+          type: boolean
+          description: >
+            This signer was restored from its own backup and does not remember all its earlier
+            decisions. While the mark is set it considers no later version of this vault and
+            refuses to accept one or to confirm a removal.
+        removal_record:
+          $ref: "./removal_record.yaml#/components/schemas/RemovalRecord"
+        removal_offers:
+          type: array
+          description: Later versions the hub sent that remove this signer from the vault. Possibly empty.
+          items:
+            $ref: "./removal_offer.yaml#/components/schemas/RemovalOffer"

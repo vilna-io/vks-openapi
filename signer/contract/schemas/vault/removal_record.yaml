@@ -1,0 +1,15 @@
+components:
+  schemas:
+    RemovalRecord:
+      type: object
+      description: >
+        This signer's record that it leaves the vault with one version. Until that version
+        is final or withdrawn, this signer considers no other version replacing the same
+        previous version.
+      required: [vault_hash, recorded_at]
+      properties:
+        vault_hash:
+          $ref: "../common/hash.yaml#/components/schemas/Hash"
+        recorded_at:
+          type: string
+          format: date-time

@@ -1,0 +1,19 @@
+components:
+  schemas:
+    ExpiryNotice:
+      type: object
+      description: >
+        The hub's notice that the version's deadline passed before every participant
+        accepted it, with the participants whose acceptances the hub holds. A revocation
+        is possible only after this notice arrived.
+      required: [received_at, accepted_by]
+      properties:
+        received_at:
+          type: string
+          format: date-time
+        accepted_by:
+          type: array
+          description: Signer ids of the participants whose acceptances the hub reported.
+          items:
+            type: string
+            format: uuid

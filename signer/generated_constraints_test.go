@@ -2,6 +2,7 @@ package signer
 
 import (
 	"context"
+	"encoding/json"
 	"github.com/go-faster/jx"
 	"github.com/ogen-go/ogen/ogenerrors"
 	"net/http"
@@ -325,6 +326,12 @@ type stateFilterBoundary struct {
 	authBoundary
 	transaction oas.ListTransactionsParams
 	vault       oas.ListVaultsParams
+	invitation  oas.ListInvitationsParams
+}
+
+func (h *stateFilterBoundary) ListInvitations(_ context.Context, p oas.ListInvitationsParams) (oas.ListInvitationsRes, error) {
+	h.invitation = p
+	return &oas.ListInvitationsResponse{Items: []oas.Invitation{}, Pager: oas.Pager{Limit: 30, Page: 1, TotalPages: 1}}, nil
 }
 
 func (h *stateFilterBoundary) ListTransactions(_ context.Context, p oas.ListTransactionsParams) (oas.ListTransactionsRes, error) {
@@ -348,7 +355,7 @@ func TestGeneratedCollectionStateFilters(t *testing.T) {
 	for _, tc := range []struct {
 		path, state string
 		max         int
-	}{{"/transactions", "participation_completed", 8}, {"/vaults", "invited", 4}} {
+	}{{"/transactions", "participation_completed", 8}, {"/vaults", "invited", 4}, {"/invitations", "withdrawn", 6}} {
 		for _, q := range []struct {
 			query  string
 			status int
@@ -397,12 +404,207 @@ func TestGeneratedCollectionStateFilters(t *testing.T) {
 	if !reflect.DeepEqual(h.vault.State, vaults) {
 		t.Fatalf("vault query changed: %+v", h.vault)
 	}
+	invitations := []oas.InvitationStatesItem{oas.InvitationStatesItemPending, oas.InvitationStatesItemFinal}
+	if _, err := client.ListInvitations(context.Background(), oas.ListInvitationsParams{State: invitations}); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(h.invitation.State, invitations) || !reflect.DeepEqual(encodedStates, []string{"pending", "final"}) {
+		t.Fatalf("invitation query changed: %+v, encoded %#v", h.invitation, encodedStates)
+	}
 	for _, states := range [][]oas.TransactionState{nil, {}} {
 		if _, err := client.ListTransactions(context.Background(), oas.ListTransactionsParams{State: states}); err != nil {
 			t.Fatal(err)
 		}
 		if len(h.transaction.State) != 0 {
 			t.Fatalf("empty filter changed: %+v", h.transaction)
+		}
+	}
+}
+
+const invitationFixture = `{
+	"invitation_id": "019d0000-0000-7000-8000-0000000000a1",
+	"kind": "replacement",
+	"vault_id": "019d0000-0000-7000-8000-0000000000a2",
+	"sequence": 1,
+	"vault_hash": "sha256:` + "1111111111111111111111111111111111111111111111111111111111111111" + `",
+	"previous_vault_hash": "sha256:` + "2222222222222222222222222222222222222222222222222222222222222222" + `",
+	"state": "pending",
+	"seats": [{
+		"seat": "urn:vks:seat:019d0000-0000-7000-8000-0000000000a3",
+		"required": true,
+		"holder": {
+			"signer_id": "019d0000-0000-7000-8000-0000000000a4",
+			"seat": "urn:vks:seat:019d0000-0000-7000-8000-0000000000a3",
+			"required": true,
+			"identity_fingerprint": "sha256:` + "3333333333333333333333333333333333333333333333333333333333333333" + `",
+			"encryption_fingerprint": "sha256:` + "4444444444444444444444444444444444444444444444444444444444444444" + `"
+		}
+	}],
+	"removed_participants": ["019d0000-0000-7000-8000-0000000000a5"],
+	"warnings": [{"kind": "keeps_removed_participant", "signer_id": "019d0000-0000-7000-8000-0000000000a6"}],
+	"accounts_losing_signing": [],
+	"access_rule": {"required_signer_ids": ["019d0000-0000-7000-8000-0000000000a4"], "additional_signer_ids": [], "threshold_k": 0},
+	"received_at": "2026-12-01T00:00:00Z",
+	"expires_at": "2026-12-02T00:00:00Z"
+}`
+
+func decodeInvitation(t *testing.T, mutate func(map[string]any)) (*oas.Invitation, error) {
+	t.Helper()
+	var fields map[string]any
+	if err := json.Unmarshal([]byte(invitationFixture), &fields); err != nil {
+		t.Fatal(err)
+	}
+	mutate(fields)
+	wire, err := json.Marshal(fields)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var invitation oas.Invitation
+	if err := invitation.Decode(jx.DecodeBytes(wire)); err != nil {
+		return nil, err
+	}
+	return &invitation, invitation.Validate()
+}
+
+type acceptBoundary struct {
+	authBoundary
+	calls   int
+	request oas.OptAcceptInvitationRequest
+}
+
+func (h *acceptBoundary) AcceptInvitation(_ context.Context, req oas.OptAcceptInvitationRequest, _ oas.AcceptInvitationParams) (oas.AcceptInvitationRes, error) {
+	h.calls++
+	h.request = req
+	return &oas.NotFoundProblem{}, nil
+}
+
+// A first version's acceptance needs no body; a later version's carries the
+// confirmations. Either way the body is a closed record.
+func TestAcceptInvitationBodyIsOptionalAndClosed(t *testing.T) {
+	h := &acceptBoundary{}
+	server, err := oas.NewServer(h, h)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hash := "sha256:" + strings.Repeat("c", 64)
+	for _, tc := range []struct {
+		name, body string
+		set        bool
+		called     bool
+	}{
+		{"no body", "", false, true},
+		{"empty record", `{}`, true, true},
+		{"every confirmation", `{"version_hash_confirmed":"` + hash + `","new_holders_confirmed":true,"removed_participants_confirmed":["019d0000-0000-7000-8000-0000000000a5"],"accounts_losing_signing_confirmed":[]}`, true, true},
+		{"unknown field", `{"version_hash_confirmed":"` + hash + `","future":true}`, false, false},
+		{"malformed hash", `{"version_hash_confirmed":"sha256:ABC"}`, false, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			before := h.calls
+			h.request = oas.OptAcceptInvitationRequest{}
+			req := httptest.NewRequest("POST", "/invitations/019d0000-0000-7000-8000-0000000000a1/actions/accept", strings.NewReader(tc.body))
+			if tc.body != "" {
+				req.Header.Set("Content-Type", "application/json")
+			}
+			req.Header.Set("Authorization", "Bearer opaque")
+			rec := httptest.NewRecorder()
+			server.ServeHTTP(rec, req)
+			called := h.calls-before == 1
+			if called != tc.called {
+				t.Fatalf("handler called = %v, want %v; status %d body %s", called, tc.called, rec.Code, rec.Body.String())
+			}
+			if !tc.called && rec.Code != http.StatusBadRequest {
+				t.Fatalf("status = %d, want 400; body %s", rec.Code, rec.Body.String())
+			}
+			if tc.called && h.request.Set != tc.set {
+				t.Fatalf("request set = %v, want %v", h.request.Set, tc.set)
+			}
+		})
+	}
+}
+
+func TestInvitationKindAndStateAreOpenStrings(t *testing.T) {
+	if _, err := decodeInvitation(t, func(map[string]any) {}); err != nil {
+		t.Fatalf("valid invitation refused: %v", err)
+	}
+	invitation, err := decodeInvitation(t, func(fields map[string]any) {
+		fields["kind"] = "future_kind"
+		fields["state"] = "future_state"
+		fields["warnings"] = []any{map[string]any{"kind": "future_warning", "signer_id": "019d0000-0000-7000-8000-0000000000a6"}}
+	})
+	if err != nil {
+		t.Fatalf("unknown kind, state or warning kind refused: %v", err)
+	}
+	if invitation.Kind != "future_kind" || string(invitation.State) != "future_state" || invitation.Warnings[0].Kind != "future_warning" {
+		t.Fatalf("open strings changed: %+v", invitation)
+	}
+}
+
+// The vault lifecycle stays closed: later-version progress appears in new
+// fields and in invitations, never as new vault states.
+func TestVaultStateEnumIsUnchanged(t *testing.T) {
+	for _, value := range []oas.VaultState{oas.VaultStateInvited, oas.VaultStateAccepted, oas.VaultStateRejected, oas.VaultStateExpired} {
+		if err := value.Validate(); err != nil {
+			t.Errorf("vault state %q refused: %v", value, err)
+		}
+	}
+	for _, value := range []oas.VaultState{"joining", "joined", "replaced", ""} {
+		if err := value.Validate(); err == nil {
+			t.Errorf("vault state %q accepted", value)
+		}
+	}
+	if got := oas.VaultStateExpired.AllValues(); len(got) != 4 {
+		t.Fatalf("vault states = %v, want four", got)
+	}
+}
+
+func TestSequenceIsBounded(t *testing.T) {
+	for _, tc := range []struct {
+		sequence int
+		valid    bool
+	}{{0, true}, {63, true}, {64, false}, {-1, false}} {
+		_, err := decodeInvitation(t, func(fields map[string]any) { fields["sequence"] = tc.sequence })
+		if (err == nil) != tc.valid {
+			t.Errorf("invitation sequence %d: err %v", tc.sequence, err)
+		}
+	}
+	// The generated client refuses an out-of-range sequence in a response.
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"item":` + strings.Replace(invitationFixture, `"sequence": 1`, `"sequence": 64`, 1) + `}`))
+	}))
+	defer backend.Close()
+	client, err := oas.NewClient(backend.URL, &stateFilterBoundary{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.GetInvitation(context.Background(), oas.GetInvitationParams{InvitationID: uuid.New()}); err == nil {
+		t.Fatal("client decoded an invitation with sequence 64")
+	}
+	offer := oas.RemovalOffer{
+		VaultHash:         oas.Hash("sha256:" + strings.Repeat("d", 64)),
+		PreviousVaultHash: oas.Hash("sha256:" + strings.Repeat("e", 64)),
+		Sequence:          0,
+		ReceivedAt:        time.Unix(1_800_000_000, 0).UTC(),
+		Seats:             []oas.InvitationSeat{},
+	}
+	if err := offer.Validate(); err == nil {
+		t.Fatal("removal offer accepted sequence 0: a removal is always a later version")
+	}
+	offer.Sequence = 63
+	if err := offer.Validate(); err != nil {
+		t.Fatalf("removal offer refused sequence 63: %v", err)
+	}
+}
+
+func TestEveryNewProblemCodeIsListed(t *testing.T) {
+	for _, code := range []string{
+		"invitation.not_found", "invitation.not_pending", "invitation.expired",
+		"invitation.withdrawn", "invitation.sibling_live", "invitation.marks_missing",
+		"invitation.accounts_unconfirmed", "invitation.revocation_not_allowed",
+		"vault.restored_from_backup", "vault.removal_not_allowed",
+	} {
+		if !slicesContain(oas.ProblemCodes, code) {
+			t.Errorf("problem code %s is not listed", code)
 		}
 	}
 }

@@ -4,7 +4,7 @@ info:
   license:
     name: Apache 2.0
     identifier: Apache-2.0
-  version: 0.15.0
+  version: 0.16.0
   description: |
     HTTP API for local signer management with bearer authentication. The client supplies the signer instance's server URL.
 servers:
@@ -22,9 +22,9 @@ tags:
   - name: hub-pairing
     description: The singleton verified relationship between this signer and one Hub.
   - name: invitation
-    description: Incoming vault invitations and local manager decisions.
+    description: Vault versions this signer is asked to decide on, and local manager decisions.
   - name: vault
-    description: Read-only projections of vaults this signer holds a share in.
+    description: Vaults this signer holds a share in, and the owner's confirmation of a removal.
   - name: account
     description: Read-only projections of accounts this signer holds shares for.
   - name: transaction
@@ -355,7 +355,8 @@ paths:
     get:
       operationId: listInvitations
       summary: List invitations
-      description: 'List incoming vault invitations with typed pagination and stable ordering. Access: authenticated owner only. Operator and limited sessions forbidden.'
+      description: |
+        List the vault versions this signer was asked to decide on, both kinds in one list, newest first by default, with typed pagination and stable ordering. A request naming an unknown state is refused with `request.invalid`. Access: authenticated owner only. Operator and limited sessions forbidden.
       tags:
         - invitation
       parameters:
@@ -363,6 +364,7 @@ paths:
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/invitationSort'
+        - $ref: '#/components/parameters/invitationStates'
       responses:
         '200':
           description: The page of invitations.
@@ -385,7 +387,7 @@ paths:
       operationId: getInvitation
       summary: Get invitation
       description: |
-        Access: authenticated owner only. Operator and limited sessions forbidden. Get one invitation. An invitation is a vault projection in the `invited` state, so the invitation's id is the vault's id.
+        Get one invitation by its id. An unknown id is refused with 404 `invitation.not_found`. Access: authenticated owner only. Operator and limited sessions forbidden.
       tags:
         - invitation
       parameters:
@@ -397,7 +399,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/VaultResponse'
+                $ref: '#/components/schemas/InvitationResponse'
         '400':
           $ref: '#/components/responses/invalidRequest'
         '401':
@@ -414,19 +416,26 @@ paths:
     post:
       operationId: acceptInvitation
       summary: Accept invitation
-      description: 'Commit the local owner''s acceptance of a pending vault invitation and return its updated projection. Access: authenticated owner only. Operator and limited sessions forbidden.'
+      description: |
+        Commit the local owner's acceptance of a pending invitation and return it updated. An acceptance cannot be taken back. It stays signed even if this signer later revokes it. For kind `replacement` the body and every confirmation in it are required; for kind `vault` the body may be omitted and is ignored when sent. Problems: 404 `invitation.not_found`; 409 `invitation.not_pending`, `invitation.withdrawn`, `invitation.sibling_live` (this signer already holds a live acceptance or removal record for another version replacing the same previous version), `vault.restored_from_backup`, and for kind `vault` `vault.decision_conflict`, `vault.not_invited`, `vault.immutable_mismatch`; 422 `invitation.expired`, `invitation.marks_missing`, `invitation.accounts_unconfirmed`, and for kind `vault` `vault.expired`. Access: authenticated owner only. Operator and limited sessions forbidden.
       tags:
         - invitation
       parameters:
         - $ref: '#/components/parameters/SignerActivity'
         - $ref: '#/components/parameters/InvitationId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcceptInvitationRequest'
       responses:
         '200':
           description: The invitation after the acceptance was committed.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/VaultResponse'
+                $ref: '#/components/schemas/InvitationResponse'
         '400':
           $ref: '#/components/responses/invalidRequest'
         '401':
@@ -447,7 +456,8 @@ paths:
     post:
       operationId: rejectInvitation
       summary: Reject invitation
-      description: 'Commit the local manager''s rejection of a pending vault invitation and return its updated projection. Access: authenticated owner only. Operator and limited sessions forbidden.'
+      description: |
+        Commit the local owner's rejection of a pending invitation and return it updated. Problems: 404 `invitation.not_found`; 409 `invitation.not_pending`, `invitation.withdrawn`, and for kind `vault` `vault.decision_conflict`, `vault.not_invited`, `vault.immutable_mismatch`; 422 `invitation.expired`, and for kind `vault` `vault.expired`. Access: authenticated owner only. Operator and limited sessions forbidden.
       tags:
         - invitation
       parameters:
@@ -459,7 +469,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/VaultResponse'
+                $ref: '#/components/schemas/InvitationResponse'
         '400':
           $ref: '#/components/responses/invalidRequest'
         '401':
@@ -470,6 +480,44 @@ paths:
           $ref: '#/components/responses/notFound'
         '409':
           $ref: '#/components/responses/conflict'
+        '422':
+          $ref: '#/components/responses/precondition'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        default:
+          $ref: '#/components/responses/problem'
+  /invitations/{invitation_id}/actions/revoke:
+    post:
+      operationId: revokeInvitation
+      summary: Revoke acceptance
+      description: |
+        Revoke this signer's acceptance of a version that cannot become final because a participant did not accept it and will not. The signer signs a rejection and the version is withdrawn for it. The acceptance itself stays signed: if the hub holds every acceptance, the version can still become final for participants that never see the rejection. Never revoke a version that every participant in fact accepted; wait for it to become final instead. Allowed only for an accepted invitation that is neither final nor withdrawn, after the hub's expiry notice arrived and from `revocable_from` on. Problems: 404 `invitation.not_found`; 422 `invitation.marks_missing` when `participants_checked` is not `true`, and `invitation.revocation_not_allowed` with `detail` naming the reason: `final`, `withdrawn`, `no_expiry_notice`, `too_early` or `not_accepted`. Access: authenticated owner only. Operator and limited sessions forbidden.
+      tags:
+        - invitation
+      parameters:
+        - $ref: '#/components/parameters/SignerActivity'
+        - $ref: '#/components/parameters/InvitationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevokeInvitationRequest'
+      responses:
+        '200':
+          description: The invitation after the revocation was committed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationResponse'
+        '400':
+          $ref: '#/components/responses/invalidRequest'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/notFound'
         '422':
           $ref: '#/components/responses/precondition'
         '503':
@@ -531,6 +579,46 @@ paths:
           $ref: '#/components/responses/forbidden'
         '404':
           $ref: '#/components/responses/notFound'
+        '503':
+          $ref: '#/components/responses/unavailable'
+        default:
+          $ref: '#/components/responses/problem'
+  /vaults/{vault_id}/actions/confirm-removal:
+    post:
+      operationId: confirmVaultRemoval
+      summary: Confirm removal
+      description: |
+        Record that this signer leaves the vault with the version whose hash the owner enters, after confirming it with the administrators of the other participants. The hash must be one of the vault's `removal_offers`, replace this signer's current version and not be withdrawn, and this signer must hold no live acceptance or removal record for another version replacing the same previous version. Until that version is final or withdrawn, this signer considers no other version replacing the same previous version. Problems: 404 `vault.not_found`; 409 `vault.restored_from_backup`; 422 `vault.removal_not_allowed` with `detail` naming the reason: `unknown_hash`, `not_current`, `withdrawn` or `sibling_live`. Access: authenticated owner only. Operator and limited sessions forbidden.
+      tags:
+        - vault
+      parameters:
+        - $ref: '#/components/parameters/SignerActivity'
+        - $ref: '#/components/parameters/VaultId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmRemovalRequest'
+      responses:
+        '200':
+          description: The vault after the removal was recorded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaultResponse'
+        '400':
+          $ref: '#/components/responses/invalidRequest'
+        '401':
+          $ref: '#/components/responses/unauthorized'
+        '403':
+          $ref: '#/components/responses/forbidden'
+        '404':
+          $ref: '#/components/responses/notFound'
+        '409':
+          $ref: '#/components/responses/conflict'
+        '422':
+          $ref: '#/components/responses/precondition'
         '503':
           $ref: '#/components/responses/unavailable'
         default:
@@ -1417,22 +1505,37 @@ components:
       name: sort
       in: query
       required: false
-      description: Sort field, optionally prefixed with "-" for descending. Defaults to "-received_at"; storage appends vault ID as the unique tiebreaker.
+      description: Sort field, optionally prefixed with "-" for descending. Defaults to "-received_at", newest first; storage appends invitation ID as the unique tiebreaker.
       schema:
         type: string
         enum:
           - received_at
           - -received_at
-          - expires_at
-          - -expires_at
-          - state
-          - -state
         default: -received_at
+    invitationStates:
+      name: state
+      in: query
+      required: false
+      style: form
+      explode: true
+      description: Filter by invitation state. Repeated values use OR semantics; duplicates do not duplicate rows. An absent or empty array imposes no state restriction. An empty string or unknown state value is invalid. Filtering applies before pagination, and pager totals describe the filtered collection.
+      schema:
+        type: array
+        maxItems: 6
+        items:
+          type: string
+          enum:
+            - pending
+            - accepted
+            - rejected
+            - expired
+            - final
+            - withdrawn
     InvitationId:
       name: invitation_id
       in: path
       required: true
-      description: The invitation's id. An invitation is represented by the vault it invites to, so this is the vault's id.
+      description: The invitation's id. The invitation to a vault's first version has the vault's id; a later version's invitation has its own.
       schema:
         type: string
         format: uuid
@@ -1604,6 +1707,16 @@ components:
         - vault.not_invited
         - vault.immutable_mismatch
         - vault.account_in_progress
+        - vault.restored_from_backup
+        - vault.removal_not_allowed
+        - invitation.not_found
+        - invitation.not_pending
+        - invitation.expired
+        - invitation.withdrawn
+        - invitation.sibling_live
+        - invitation.marks_missing
+        - invitation.accounts_unconfirmed
+        - invitation.revocation_not_allowed
         - ceremony.stale_attempt
         - ceremony.expired
         - ceremony.envelope_replay
@@ -2254,29 +2367,20 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProblemFieldsItem'
-    VaultState:
-      type: string
-      description: |
-        The signer-local lifecycle of one incoming vault invitation. The signer sees a vault only when its hub sends the invitation, and its own accept or reject is the only transition it ever drives; everything after `accepted` is ceremony progress the accounts list carries instead.
-      enum:
-        - invited
-        - accepted
-        - rejected
-        - expired
-      x-enumDescriptions:
-        invited: The hub's invitation arrived and waits on this manager's decision.
-        accepted: This signer accepted the vault manifest and holds its shares.
-        rejected: This signer rejected the vault manifest.
-        expired: The acceptance window closed before a decision landed.
     Hash:
       type: string
       pattern: ^sha256:[0-9a-f]{64}$
       description: A domain-separated SHA-256 digest formatted as "sha256:" plus lowercase hexadecimal.
+    InvitationState:
+      type: string
+      description: |
+        Where this invitation stands for this signer: `pending` while it waits on this signer's managers; `accepted` once they accepted and before the version is final; `rejected` once this signer rejected it, by its managers or by itself when the deadline passed or the client stopped the operation; `expired` when the deadline passed without a decision of this signer; `final` once this signer verified the acceptances of every participant of the version; `withdrawn` once the version can no longer become this signer's version (a participant rejected it, another version replacing the same previous version became final, or this signer revoked its acceptance). New values may be added; show an unrecognized value as unknown.
     VaultParticipant:
       type: object
       description: One co-participant of a vault as its manifest names it.
       required:
         - signer_id
+        - seat
         - required
         - identity_fingerprint
         - encryption_fingerprint
@@ -2284,6 +2388,9 @@ components:
         signer_id:
           type: string
           format: uuid
+        seat:
+          type: string
+          description: The seat this participant holds, in the same form as `InvitationSeat.seat`.
         required:
           type: boolean
           description: Whether the access rule names this participant as mandatory.
@@ -2291,6 +2398,44 @@ components:
           $ref: '#/components/schemas/Fingerprint'
         encryption_fingerprint:
           $ref: '#/components/schemas/Fingerprint'
+    InvitationSeat:
+      type: object
+      description: |
+        One seat of the proposed vault version and who holds it. A seat is the name a share of the vault's key is bound to; it outlives the signer holding it.
+      required:
+        - seat
+        - required
+        - holder
+      properties:
+        seat:
+          type: string
+          description: |
+            The seat's name: `urn:vks:seat:` followed by a UUID, or `urn:vks:signer:` followed by the signer id of the participant a first version gave it to.
+        required:
+          type: boolean
+          description: Whether the access rule names this seat as mandatory.
+        holder:
+          $ref: '#/components/schemas/VaultParticipant'
+          description: The participant holding this seat in the proposed version.
+        previous_holder:
+          $ref: '#/components/schemas/VaultParticipant'
+          description: |
+            The participant that held this seat in the previous version. Present only when the proposed version gives the seat to a new holder; compare both holders' fingerprints with their administrators before accepting.
+    InvitationWarning:
+      type: object
+      description: Something the managers must weigh before deciding.
+      required:
+        - kind
+        - signer_id
+      properties:
+        kind:
+          type: string
+          description: |
+            What the warning is about. Known value: `keeps_removed_participant`, the version keeps a participant that a version already accepted by this signer's managers removed. New values may be added; show an unrecognized value as a generic warning.
+        signer_id:
+          type: string
+          format: uuid
+          description: The participant the warning concerns.
     AccessRule:
       type: object
       description: |
@@ -2317,32 +2462,90 @@ components:
           format: int64
           minimum: 0
           description: How many of `additional_signer_ids` a quorum needs besides every required signer.
-    Vault:
+    ExpiryNotice:
       type: object
       description: |
-        One vault this signer was invited to. The invitation routes return this resource in state `invited`; their `invitation_id` equals `vault_id`.
+        The hub's notice that the version's deadline passed before every participant accepted it, with the participants whose acceptances the hub holds. A revocation is possible only after this notice arrived.
       required:
+        - received_at
+        - accepted_by
+      properties:
+        received_at:
+          type: string
+          format: date-time
+        accepted_by:
+          type: array
+          description: Signer ids of the participants whose acceptances the hub reported.
+          items:
+            type: string
+            format: uuid
+    Invitation:
+      type: object
+      description: |
+        One vault version this signer was asked to decide on. Kind `vault` is the first version of a vault, the invitation to join it; its `invitation_id` equals its `vault_id`. Kind `replacement` is a later version that changes holders of some seats of the previous version, including one that brings this signer into an existing vault; it has its own `invitation_id`. A version is in force only once every participant accepted it. Clients ignore unknown members.
+      required:
+        - invitation_id
+        - kind
         - vault_id
-        - state
+        - sequence
         - vault_hash
-        - participants
+        - state
+        - seats
+        - removed_participants
+        - warnings
+        - accounts_losing_signing
         - access_rule
         - received_at
         - expires_at
       properties:
+        invitation_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          description: |
+            Known values: `vault` (the first version of a vault) and `replacement` (a later version). New values may be added; do not offer a decision on an unrecognized kind.
         vault_id:
           type: string
           format: uuid
-          description: The vault's id, identical to the hub's `vault_id` and to the `invitation_id` in the routes.
-        state:
-          $ref: '#/components/schemas/VaultState'
+        sequence:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 63
+          description: The version's depth in the vault's chain of versions; 0 for the first version.
         vault_hash:
           $ref: '#/components/schemas/Hash'
-          description: The vault manifest's hash — what the owner compares out of band before accepting.
-        participants:
+          description: |
+            The hash of this version's manifest. Before accepting, confirm with the administrators of the other participants that every one of them shows the same hash.
+        previous_vault_hash:
+          $ref: '#/components/schemas/Hash'
+          description: The hash of the version this one replaces. Present for kind `replacement`.
+        state:
+          $ref: '#/components/schemas/InvitationState'
+        seats:
+          type: array
+          description: Every seat of this version with its holder, and its previous holder where it changes.
+          items:
+            $ref: '#/components/schemas/InvitationSeat'
+        removed_participants:
+          type: array
+          description: |
+            Signer ids of the participants of the previous version that this version removes. Empty for kind `vault`.
+          items:
+            type: string
+            format: uuid
+        warnings:
           type: array
           items:
-            $ref: '#/components/schemas/VaultParticipant'
+            $ref: '#/components/schemas/InvitationWarning'
+        accounts_losing_signing:
+          type: array
+          description: |
+            Ids of this vault's accounts that would lose signing once this version is in force: the holders that keep their seats would no longer satisfy the access rule of the account's own version. This signer computes the list from its own certificates. Accepting requires confirming exactly this list. Empty for kind `vault`.
+          items:
+            type: string
+            format: uuid
         access_rule:
           $ref: '#/components/schemas/AccessRule'
         received_at:
@@ -2351,11 +2554,28 @@ components:
         expires_at:
           type: string
           format: date-time
-          description: End of the acceptance window; a decision landing after it leaves the vault `expired`.
+          description: The deadline for decisions on this version, by this signer's clock.
+        decision:
+          type: string
+          enum:
+            - accepted
+            - rejected
+          description: This signer's decision on the version. Absent until one is recorded.
         decided_at:
           type: string
           format: date-time
-          description: When this signer's acceptance or rejection was committed. Absent while `invited`.
+          description: When this signer's decision was recorded. Absent until one is recorded.
+        revoked_at:
+          type: string
+          format: date-time
+          description: When this signer's managers revoked the acceptance. The acceptance itself stays signed.
+        expiry_notice:
+          $ref: '#/components/schemas/ExpiryNotice'
+        revocable_from:
+          type: string
+          format: date-time
+          description: |
+            The earliest moment, 20 minutes after `expires_at`, at which this signer allows its managers to revoke the acceptance. Present while the invitation is accepted, not final and not withdrawn; a revocation also needs the hub's expiry notice.
     Pager:
       type: object
       required:
@@ -2388,8 +2608,200 @@ components:
           minimum: 1
     ListInvitationsResponse:
       type: object
+      description: One page of invitations of both kinds, in every state the filter admits.
+      required:
+        - items
+        - pager
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invitation'
+        pager:
+          $ref: '#/components/schemas/Pager'
+    InvitationResponse:
+      type: object
+      required:
+        - item
+      properties:
+        item:
+          $ref: '#/components/schemas/Invitation'
+    AcceptInvitationRequest:
+      type: object
+      additionalProperties: false
       description: |
-        One page of open invitations — vaults in state `invited`, the only state this route lists. Accepted, rejected and expired vaults live on `GET /vaults`, not here.
+        The managers' confirmations for accepting a later vault version. For kind `replacement` every field is required, and a missing or false confirmation is refused with `invitation.marks_missing`. For kind `vault` the body may be omitted and is ignored when sent.
+      properties:
+        version_hash_confirmed:
+          $ref: '#/components/schemas/Hash'
+          description: |
+            The version hash the managers confirmed with the administrators of every other participant. Must equal the invitation's `vault_hash`.
+        new_holders_confirmed:
+          type: boolean
+          description: |
+            Must be `true`: the managers confirmed with their administrators that the fingerprints of every new holder are the ones those nodes show.
+        removed_participants_confirmed:
+          type: array
+          description: |
+            Exactly the invitation's `removed_participants`: for each one, its administrator, or the vault owner when that administrator is unreachable, confirmed that the node is lost or leaves with this version.
+          items:
+            type: string
+            format: uuid
+        accounts_losing_signing_confirmed:
+          type: array
+          description: |
+            Exactly the invitation's `accounts_losing_signing`: the managers confirm that these accounts lose signing once this version is in force. A list that differs is refused with `invitation.accounts_unconfirmed`.
+          items:
+            type: string
+            format: uuid
+    RevokeInvitationRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - participants_checked
+      properties:
+        participants_checked:
+          type: boolean
+          description: |
+            Must be `true`: the managers confirmed with the other administrators that at least one participant did not accept this version, as its own node shows, or is lost and missing from the hub's expiry notice. `false` is refused with `invitation.marks_missing`.
+    VaultState:
+      type: string
+      description: |
+        The signer-local lifecycle of one incoming vault invitation. The signer sees a vault only when its hub sends the invitation, and its own accept or reject is the only transition it ever drives; everything after `accepted` is ceremony progress the accounts list carries instead.
+      enum:
+        - invited
+        - accepted
+        - rejected
+        - expired
+      x-enumDescriptions:
+        invited: The hub's invitation arrived and waits on this manager's decision.
+        accepted: This signer accepted the vault's first version, or joined the vault through a later version; `membership` tells whether it still takes part.
+        rejected: This signer rejected the vault manifest.
+        expired: The acceptance window closed before a decision landed.
+    RemovalRecord:
+      type: object
+      description: |
+        This signer's record that it leaves the vault with one version. Until that version is final or withdrawn, this signer considers no other version replacing the same previous version.
+      required:
+        - vault_hash
+        - recorded_at
+      properties:
+        vault_hash:
+          $ref: '#/components/schemas/Hash'
+        recorded_at:
+          type: string
+          format: date-time
+    RemovalOffer:
+      type: object
+      description: |
+        A later version that removes this signer from the vault, as the hub sent it: its hash, the version it replaces and what it changes. The owner can confirm the removal with this hash.
+      required:
+        - vault_hash
+        - previous_vault_hash
+        - sequence
+        - received_at
+        - seats
+      properties:
+        vault_hash:
+          $ref: '#/components/schemas/Hash'
+        previous_vault_hash:
+          $ref: '#/components/schemas/Hash'
+        sequence:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 63
+          description: The version's depth in the vault's chain of versions.
+        received_at:
+          type: string
+          format: date-time
+        seats:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvitationSeat'
+    Vault:
+      type: object
+      description: |
+        One vault this signer was invited to or holds a share in. Its fields from `vault_hash` to `decided_at` describe the vault's first version and this signer's decision on it; the later-version fields describe where the vault stands now. Clients ignore unknown members.
+      required:
+        - vault_id
+        - state
+        - vault_hash
+        - participants
+        - access_rule
+        - received_at
+        - expires_at
+        - sequence
+        - own_seat
+        - membership
+        - replacement_in_progress
+        - version_conflict
+        - restored_from_backup
+        - removal_offers
+      properties:
+        vault_id:
+          type: string
+          format: uuid
+          description: The vault's id, identical to the hub's `vault_id` and to the `invitation_id` of its first version.
+        state:
+          $ref: '#/components/schemas/VaultState'
+        vault_hash:
+          $ref: '#/components/schemas/Hash'
+          description: The first version's manifest hash — what the owner compares out of band before accepting.
+        participants:
+          type: array
+          items:
+            $ref: '#/components/schemas/VaultParticipant'
+        access_rule:
+          $ref: '#/components/schemas/AccessRule'
+        received_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+          description: End of the acceptance window; a decision landing after it leaves the vault `expired`.
+        decided_at:
+          type: string
+          format: date-time
+          description: When this signer's acceptance or rejection was committed. Absent while `invited`.
+        sequence:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 63
+          description: The depth of this signer's current version of the vault; 0 until a later version is in force.
+        current_vault_hash:
+          $ref: '#/components/schemas/Hash'
+          description: |
+            The hash of this signer's current version, the latest one in force for it. Absent while no version is in force for this signer.
+        own_seat:
+          type: string
+          description: The seat this signer holds in the vault, in the same form as `InvitationSeat.seat`.
+        membership:
+          type: string
+          description: |
+            Known values: `member`, this signer holds its seat in the current version; `replaced`, a version in force gave this signer's seat to another holder and this signer no longer takes part in the vault. New values may be added.
+        replacement_in_progress:
+          type: boolean
+          description: A later version of this vault is proposed and is neither final nor withdrawn for this signer.
+        version_conflict:
+          type: boolean
+          description: |
+            This signer saw proof that a version it had withdrawn became final for other participants. It keeps signing with its own current version and considers no later version of this vault.
+        restored_from_backup:
+          type: boolean
+          description: |
+            This signer was restored from its own backup and does not remember all its earlier decisions. While the mark is set it considers no later version of this vault and refuses to accept one or to confirm a removal.
+        removal_record:
+          $ref: '#/components/schemas/RemovalRecord'
+        removal_offers:
+          type: array
+          description: Later versions the hub sent that remove this signer from the vault. Possibly empty.
+          items:
+            $ref: '#/components/schemas/RemovalOffer'
+    ListVaultsResponse:
+      type: object
       required:
         - items
         - pager
@@ -2407,18 +2819,15 @@ components:
       properties:
         item:
           $ref: '#/components/schemas/Vault'
-    ListVaultsResponse:
+    ConfirmRemovalRequest:
       type: object
+      additionalProperties: false
       required:
-        - items
-        - pager
+        - vault_hash
       properties:
-        items:
-          type: array
-          items:
-            $ref: '#/components/schemas/Vault'
-        pager:
-          $ref: '#/components/schemas/Pager'
+        vault_hash:
+          $ref: '#/components/schemas/Hash'
+          description: The hash of the version that removes this signer, as the administrators confirmed it.
     AddressFormat:
       type: string
       description: The address format an account derives its single address in.

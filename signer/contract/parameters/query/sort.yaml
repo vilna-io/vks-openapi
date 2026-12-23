@@ -4,10 +4,10 @@ components:
       name: sort
       in: query
       required: false
-      description: Sort field, optionally prefixed with "-" for descending. Defaults to "-received_at"; storage appends vault ID as the unique tiebreaker.
+      description: Sort field, optionally prefixed with "-" for descending. Defaults to "-received_at", newest first; storage appends invitation ID as the unique tiebreaker.
       schema:
         type: string
-        enum: [received_at, -received_at, expires_at, -expires_at, state, -state]
+        enum: [received_at, -received_at]
         default: -received_at
     vaultSort:
       name: sort

@@ -1,7 +1,13 @@
 post:
   operationId: rejectInvitation
   summary: Reject invitation
-  description: "Commit the local manager's rejection of a pending vault invitation and return its updated projection. Access: authenticated owner only. Operator and limited sessions forbidden."
+  description: >
+    Commit the local owner's rejection of a pending invitation and return it updated.
+    Problems: 404 `invitation.not_found`; 409 `invitation.not_pending`,
+    `invitation.withdrawn`, and for kind `vault` `vault.decision_conflict`,
+    `vault.not_invited`, `vault.immutable_mismatch`; 422 `invitation.expired`, and for
+    kind `vault` `vault.expired`.
+    Access: authenticated owner only. Operator and limited sessions forbidden.
   tags: [invitation]
   parameters:
     - $ref: "../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
@@ -16,7 +22,7 @@ post:
       content:
         application/json:
           schema:
-            $ref: "../schemas/vault/vault_response.yaml#/components/schemas/VaultResponse"
+            $ref: "../schemas/invitation/invitation_response.yaml#/components/schemas/InvitationResponse"
     "400":
       $ref: "../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
     "404":

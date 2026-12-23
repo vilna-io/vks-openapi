@@ -1,0 +1,19 @@
+components:
+  parameters:
+    invitationStates:
+      name: state
+      in: query
+      required: false
+      style: form
+      explode: true
+      description: >-
+        Filter by invitation state. Repeated values use OR semantics; duplicates
+        do not duplicate rows. An absent or empty array imposes no state restriction.
+        An empty string or unknown state value is invalid. Filtering applies before
+        pagination, and pager totals describe the filtered collection.
+      schema:
+        type: array
+        maxItems: 6
+        items:
+          type: string
+          enum: [pending, accepted, rejected, expired, final, withdrawn]

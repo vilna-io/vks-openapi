@@ -1,0 +1,14 @@
+components:
+  schemas:
+    InvitationState:
+      type: string
+      description: >
+        Where this invitation stands for this signer: `pending` while it waits on this
+        signer's managers; `accepted` once they accepted and before the version is final;
+        `rejected` once this signer rejected it, by its managers or by itself when the
+        deadline passed or the client stopped the operation; `expired` when the deadline
+        passed without a decision of this signer; `final` once this signer verified the
+        acceptances of every participant of the version; `withdrawn` once the version can
+        no longer become this signer's version (a participant rejected it, another version
+        replacing the same previous version became final, or this signer revoked its
+        acceptance). New values may be added; show an unrecognized value as unknown.

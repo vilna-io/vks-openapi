@@ -10,6 +10,6 @@ components:
       enum: [invited, accepted, rejected, expired]
       x-enumDescriptions:
         invited: The hub's invitation arrived and waits on this manager's decision.
-        accepted: This signer accepted the vault manifest and holds its shares.
+        accepted: This signer accepted the vault's first version, or joined the vault through a later version; `membership` tells whether it still takes part.
         rejected: This signer rejected the vault manifest.
         expired: The acceptance window closed before a decision landed.

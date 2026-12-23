@@ -4,7 +4,7 @@ components:
       name: invitation_id
       in: path
       required: true
-      description: The invitation's id. An invitation is represented by the vault it invites to, so this is the vault's id.
+      description: The invitation's id. The invitation to a vault's first version has the vault's id; a later version's invitation has its own.
       schema:
         type: string
         format: uuid
