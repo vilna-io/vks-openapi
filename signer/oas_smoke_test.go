@@ -812,7 +812,7 @@ func TestManagerSchemasExposeBindingsButNotSecretsOrArtifactBytes(t *testing.T) 
 		},
 		"Invitation": {
 			path:   "contract/schemas/invitation/invitation.yaml",
-			fields: []string{"invitation_id", "kind", "vault_id", "sequence", "vault_hash", "state", "seats", "removed_participants", "warnings", "accounts_losing_signing", "access_rule", "received_at", "expires_at"},
+			fields: []string{"invitation_id", "kind", "vault_id", "sequence", "vault_hash", "state", "seats", "removed_participants", "warnings", "accounts_losing_signing_count", "access_rule", "received_at", "expires_at"},
 		},
 		"Account": {
 			path:   "contract/schemas/account/account.yaml",
