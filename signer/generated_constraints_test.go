@@ -444,6 +444,9 @@ const invitationFixture = `{
 	"warnings": [{"kind": "keeps_removed_participant", "signer_id": "019d0000-0000-7000-8000-0000000000a6"}],
 	"accounts_losing_signing_count": 0,
 	"accounts_losing_signing": [],
+	"accounts_losing_restorability_count": 0,
+	"accounts_losing_restorability": [],
+	"accounts_at_risk_hash": "sha256:600e751dd64f1f3fb86ae9bd0d54e3a6a1762af31d15567898830b4adbe60b4b",
 	"access_rule": {"required_signer_ids": ["019d0000-0000-7000-8000-0000000000a4"], "additional_signer_ids": [], "threshold_k": 0},
 	"received_at": "2026-12-01T00:00:00Z",
 	"expires_at": "2026-12-02T00:00:00Z"
@@ -495,7 +498,7 @@ func TestAcceptInvitationBodyIsOptionalAndClosed(t *testing.T) {
 	}{
 		{"no body", "", false, true},
 		{"empty record", `{}`, true, true},
-		{"every confirmation", `{"version_hash_confirmed":"` + hash + `","new_holders_confirmed":true,"removed_participants_confirmed":["019d0000-0000-7000-8000-0000000000a5"],"accounts_losing_signing_confirmed":[]}`, true, true},
+		{"every confirmation", `{"version_hash_confirmed":"` + hash + `","new_holders_confirmed":true,"removed_participants_confirmed":["019d0000-0000-7000-8000-0000000000a5"],"accounts_at_risk_hash":"` + hash + `"}`, true, true},
 		{"unknown field", `{"version_hash_confirmed":"` + hash + `","future":true}`, false, false},
 		{"malformed hash", `{"version_hash_confirmed":"sha256:ABC"}`, false, false},
 	} {
@@ -518,6 +521,65 @@ func TestAcceptInvitationBodyIsOptionalAndClosed(t *testing.T) {
 			}
 			if tc.called && h.request.Set != tc.set {
 				t.Fatalf("request set = %v, want %v", h.request.Set, tc.set)
+			}
+		})
+	}
+}
+
+func TestInvitationCarriesRestorabilityAndTheAtRiskHash(t *testing.T) {
+	for _, field := range []string{"accounts_losing_restorability_count", "accounts_at_risk_hash"} {
+		if _, err := decodeInvitation(t, func(fields map[string]any) { delete(fields, field) }); err == nil {
+			t.Errorf("invitation without %s accepted", field)
+		}
+	}
+	if _, err := decodeInvitation(t, func(fields map[string]any) { delete(fields, "accounts_losing_restorability") }); err != nil {
+		t.Errorf("list item without accounts_losing_restorability refused: %v", err)
+	}
+	for _, tc := range []struct {
+		count int
+		valid bool
+	}{{0, true}, {100000, true}, {100001, false}, {-1, false}} {
+		_, err := decodeInvitation(t, func(fields map[string]any) { fields["accounts_losing_restorability_count"] = tc.count })
+		if (err == nil) != tc.valid {
+			t.Errorf("accounts_losing_restorability_count %d: err %v", tc.count, err)
+		}
+	}
+	if _, err := decodeInvitation(t, func(fields map[string]any) { fields["accounts_at_risk_hash"] = "sha256:ABC" }); err == nil {
+		t.Error("malformed accounts_at_risk_hash accepted")
+	}
+}
+
+// Accepting a later version confirms the at-risk list by its hash; the list
+// of ids it once carried is an unknown field.
+func TestAcceptConfirmsByTheAtRiskHash(t *testing.T) {
+	h := &acceptBoundary{}
+	server, err := oas.NewServer(h, h)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hash := "sha256:" + strings.Repeat("c", 64)
+	for _, tc := range []struct {
+		name, body string
+		called     bool
+	}{
+		{"at-risk hash", `{"accounts_at_risk_hash":"` + hash + `"}`, true},
+		{"id list", `{"accounts_at_risk_hash":"` + hash + `","accounts_losing_signing_confirmed":[]}`, false},
+		{"malformed hash", `{"accounts_at_risk_hash":"sha256:ABC"}`, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			before := h.calls
+			h.request = oas.OptAcceptInvitationRequest{}
+			req := httptest.NewRequest("POST", "/invitations/019d0000-0000-7000-8000-0000000000a1/actions/accept", strings.NewReader(tc.body))
+			req.Header.Set("Content-Type", "application/json")
+			req.Header.Set("Authorization", "Bearer opaque")
+			rec := httptest.NewRecorder()
+			server.ServeHTTP(rec, req)
+			called := h.calls-before == 1
+			if called != tc.called {
+				t.Fatalf("handler called = %v, want %v; status %d body %s", called, tc.called, rec.Code, rec.Body.String())
+			}
+			if !tc.called && rec.Code != http.StatusBadRequest {
+				t.Fatalf("status = %d, want 400; body %s", rec.Code, rec.Body.String())
 			}
 		})
 	}

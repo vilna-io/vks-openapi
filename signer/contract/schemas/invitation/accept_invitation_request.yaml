@@ -32,12 +32,13 @@ components:
           items:
             type: string
             format: uuid
-        accounts_losing_signing_confirmed:
-          type: array
+        accounts_at_risk_hash:
+          $ref: "../common/hash.yaml#/components/schemas/Hash"
           description: >
-            Exactly the invitation's `accounts_losing_signing`: the managers confirm that these
-            accounts lose signing once this version is in force. A list that differs is refused
-            with `invitation.accounts_unconfirmed`.
-          items:
-            type: string
-            format: uuid
+            The invitation's `accounts_at_risk_hash`: the managers confirm that the accounts of
+            `accounts_losing_signing` lose signing and those of `accounts_losing_restorability`
+            lose restorability once this version is in force. When nothing is at risk it is
+            the hash of the empty list. It must equal the hash this signer computes when the
+            acceptance is committed; a different hash is refused with
+            `invitation.accounts_unconfirmed`, and the managers read the invitation again and
+            repeat the acceptance with its new hash.
