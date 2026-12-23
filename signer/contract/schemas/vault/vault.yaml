@@ -3,10 +3,14 @@ components:
     Vault:
       type: object
       description: >
-        One vault this signer was invited to or holds a share in. Its fields from
-        `vault_hash` to `decided_at` describe the vault's first version and this
-        signer's decision on it; the later-version fields describe where the vault
-        stands now. Clients ignore unknown members.
+        One vault this signer was invited to or holds a share in. The fields from
+        `vault_hash` to `decided_at` describe the vault's first version: its hash,
+        its participants and access rule, and this signer's decision on it. A signer
+        that joined through a later version never decided on the first version; for
+        it these fields describe the first version as this signer received it with
+        the version it joined by. They never show later holders. `current_vault_hash`,
+        `sequence` and `own_seat` describe where the vault stands now.
+        Clients ignore unknown members.
       required:
         - vault_id
         - state
@@ -34,6 +38,7 @@ components:
           description: The first version's manifest hash — what the owner compares out of band before accepting.
         participants:
           type: array
+          description: The first version's participants, not the current holders.
           items:
             $ref: "./vault_participant.yaml#/components/schemas/VaultParticipant"
         access_rule:

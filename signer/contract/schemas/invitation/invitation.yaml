@@ -73,7 +73,8 @@ components:
           description: >
             Ids of this vault's accounts that would lose signing once this version is in force:
             the holders that keep their seats would no longer satisfy the access rule of the
-            account's own version. This signer computes the list from its own certificates.
+            account's own version. This signer computes the list from the vault versions and
+            accounts it holds.
             Accepting requires confirming exactly this list. Empty for kind `vault`.
           items:
             type: string
@@ -89,8 +90,10 @@ components:
           description: The deadline for decisions on this version, by this signer's clock.
         decision:
           type: string
-          enum: [accepted, rejected]
-          description: This signer's decision on the version. Absent until one is recorded.
+          description: >
+            This signer's decision on the version. Known values: `accepted` and `rejected`.
+            Absent until one is recorded. New values may be added; clients must accept values
+            not listed here.
         decided_at:
           type: string
           format: date-time

@@ -5,7 +5,8 @@ post:
     Commit the local owner's acceptance of a pending invitation and return it updated.
     An acceptance cannot be taken back. It stays signed even if this signer later revokes it.
     For kind `replacement` the body and every confirmation in it are required; for kind
-    `vault` the body may be omitted and is ignored when sent.
+    `vault` the body may be omitted, and a well-formed body is ignored. An unknown field or
+    a malformed value is refused with 400 `request.invalid` for either kind.
     Problems: 404 `invitation.not_found`; 409 `invitation.not_pending`,
     `invitation.withdrawn`, `invitation.sibling_live` (this signer already holds a live
     acceptance or removal record for another version replacing the same previous version),

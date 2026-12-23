@@ -17,10 +17,11 @@ var _ Handler = UnimplementedHandler{}
 //
 // Commit the local owner's acceptance of a pending invitation and return it updated. An acceptance
 // cannot be taken back. It stays signed even if this signer later revokes it. For kind `replacement`
-// the body and every confirmation in it are required; for kind `vault` the body may be omitted and is
-// ignored when sent. Problems: 404 `invitation.not_found`; 409 `invitation.not_pending`,
-// `invitation.withdrawn`, `invitation.sibling_live` (this signer already holds a live acceptance or
-// removal record for another version replacing the same previous version),
+// the body and every confirmation in it are required; for kind `vault` the body may be omitted, and a
+// well-formed body is ignored. An unknown field or a malformed value is refused with 400
+// `request.invalid` for either kind. Problems: 404 `invitation.not_found`; 409
+// `invitation.not_pending`, `invitation.withdrawn`, `invitation.sibling_live` (this signer already
+// holds a live acceptance or removal record for another version replacing the same previous version),
 // `vault.restored_from_backup`, and for kind `vault` `vault.decision_conflict`, `vault.not_invited`,
 // `vault.immutable_mismatch`; 422 `invitation.expired`, `invitation.marks_missing`,
 // `invitation.accounts_unconfirmed`, and for kind `vault` `vault.expired`. Access: authenticated owner
@@ -115,11 +116,13 @@ func (UnimplementedHandler) ConfirmMeTOTPSetup(ctx context.Context, req *Confirm
 // confirming it with the administrators of the other participants. The hash must be one of the vault's
 // `removal_offers`, replace this signer's current version and not be withdrawn, and this signer must
 // hold no live acceptance or removal record for another version replacing the same previous version.
-// Until that version is final or withdrawn, this signer considers no other version replacing the same
-// previous version. Problems: 404 `vault.not_found`; 409 `vault.restored_from_backup`; 422
-// `vault.removal_not_allowed` with `detail` naming the reason: `unknown_hash`, `not_current`,
-// `withdrawn` or `sibling_live`. Access: authenticated owner only. Operator and limited sessions
-// forbidden.
+// The confirmation commits this signer: the owner cannot withdraw it, and it lapses only if that
+// version is rejected. While it stands, this signer accepts no other version that follows the same
+// previous version. Once that version takes effect, this signer is no longer a participant of the
+// vault, and the other signers refuse signing sessions that include it. Problems: 404
+// `vault.not_found`; 409 `vault.restored_from_backup`; 422 `vault.removal_not_allowed`, whose `detail`
+// equals exactly one of the tokens `unknown_hash`, `not_current`, `withdrawn` or `sibling_live`.
+// Access: authenticated owner only. Operator and limited sessions forbidden.
 //
 // POST /vaults/{vault_id}/actions/confirm-removal
 func (UnimplementedHandler) ConfirmVaultRemoval(ctx context.Context, req *ConfirmRemovalRequest, params ConfirmVaultRemovalParams) (r ConfirmVaultRemovalRes, _ error) {
@@ -452,9 +455,9 @@ func (UnimplementedHandler) ResetUserAccess(ctx context.Context, req *ResetUserA
 // in fact accepted; wait for it to become final instead. Allowed only for an accepted invitation that
 // is neither final nor withdrawn, after the hub's expiry notice arrived and from `revocable_from` on.
 // Problems: 404 `invitation.not_found`; 422 `invitation.marks_missing` when `participants_checked` is
-// not `true`, and `invitation.revocation_not_allowed` with `detail` naming the reason: `final`,
-// `withdrawn`, `no_expiry_notice`, `too_early` or `not_accepted`. Access: authenticated owner only.
-// Operator and limited sessions forbidden.
+// not `true`, and `invitation.revocation_not_allowed`, whose `detail` equals exactly one of the tokens
+// `final`, `withdrawn`, `no_expiry_notice`, `too_early` or `not_accepted`. Access: authenticated owner
+// only. Operator and limited sessions forbidden.
 //
 // POST /invitations/{invitation_id}/actions/revoke
 func (UnimplementedHandler) RevokeInvitation(ctx context.Context, req *RevokeInvitationRequest, params RevokeInvitationParams) (r RevokeInvitationRes, _ error) {

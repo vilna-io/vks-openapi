@@ -417,7 +417,7 @@ paths:
       operationId: acceptInvitation
       summary: Accept invitation
       description: |
-        Commit the local owner's acceptance of a pending invitation and return it updated. An acceptance cannot be taken back. It stays signed even if this signer later revokes it. For kind `replacement` the body and every confirmation in it are required; for kind `vault` the body may be omitted and is ignored when sent. Problems: 404 `invitation.not_found`; 409 `invitation.not_pending`, `invitation.withdrawn`, `invitation.sibling_live` (this signer already holds a live acceptance or removal record for another version replacing the same previous version), `vault.restored_from_backup`, and for kind `vault` `vault.decision_conflict`, `vault.not_invited`, `vault.immutable_mismatch`; 422 `invitation.expired`, `invitation.marks_missing`, `invitation.accounts_unconfirmed`, and for kind `vault` `vault.expired`. Access: authenticated owner only. Operator and limited sessions forbidden.
+        Commit the local owner's acceptance of a pending invitation and return it updated. An acceptance cannot be taken back. It stays signed even if this signer later revokes it. For kind `replacement` the body and every confirmation in it are required; for kind `vault` the body may be omitted, and a well-formed body is ignored. An unknown field or a malformed value is refused with 400 `request.invalid` for either kind. Problems: 404 `invitation.not_found`; 409 `invitation.not_pending`, `invitation.withdrawn`, `invitation.sibling_live` (this signer already holds a live acceptance or removal record for another version replacing the same previous version), `vault.restored_from_backup`, and for kind `vault` `vault.decision_conflict`, `vault.not_invited`, `vault.immutable_mismatch`; 422 `invitation.expired`, `invitation.marks_missing`, `invitation.accounts_unconfirmed`, and for kind `vault` `vault.expired`. Access: authenticated owner only. Operator and limited sessions forbidden.
       tags:
         - invitation
       parameters:
@@ -491,7 +491,7 @@ paths:
       operationId: revokeInvitation
       summary: Revoke acceptance
       description: |
-        Revoke this signer's acceptance of a version that cannot become final because a participant did not accept it and will not. The signer signs a rejection and the version is withdrawn for it. The acceptance itself stays signed: if the hub holds every acceptance, the version can still become final for participants that never see the rejection. Never revoke a version that every participant in fact accepted; wait for it to become final instead. Allowed only for an accepted invitation that is neither final nor withdrawn, after the hub's expiry notice arrived and from `revocable_from` on. Problems: 404 `invitation.not_found`; 422 `invitation.marks_missing` when `participants_checked` is not `true`, and `invitation.revocation_not_allowed` with `detail` naming the reason: `final`, `withdrawn`, `no_expiry_notice`, `too_early` or `not_accepted`. Access: authenticated owner only. Operator and limited sessions forbidden.
+        Revoke this signer's acceptance of a version that cannot become final because a participant did not accept it and will not. The signer signs a rejection and the version is withdrawn for it. The acceptance itself stays signed: if the hub holds every acceptance, the version can still become final for participants that never see the rejection. Never revoke a version that every participant in fact accepted; wait for it to become final instead. Allowed only for an accepted invitation that is neither final nor withdrawn, after the hub's expiry notice arrived and from `revocable_from` on. Problems: 404 `invitation.not_found`; 422 `invitation.marks_missing` when `participants_checked` is not `true`, and `invitation.revocation_not_allowed`, whose `detail` equals exactly one of the tokens `final`, `withdrawn`, `no_expiry_notice`, `too_early` or `not_accepted`. Access: authenticated owner only. Operator and limited sessions forbidden.
       tags:
         - invitation
       parameters:
@@ -588,7 +588,7 @@ paths:
       operationId: confirmVaultRemoval
       summary: Confirm removal
       description: |
-        Record that this signer leaves the vault with the version whose hash the owner enters, after confirming it with the administrators of the other participants. The hash must be one of the vault's `removal_offers`, replace this signer's current version and not be withdrawn, and this signer must hold no live acceptance or removal record for another version replacing the same previous version. Until that version is final or withdrawn, this signer considers no other version replacing the same previous version. Problems: 404 `vault.not_found`; 409 `vault.restored_from_backup`; 422 `vault.removal_not_allowed` with `detail` naming the reason: `unknown_hash`, `not_current`, `withdrawn` or `sibling_live`. Access: authenticated owner only. Operator and limited sessions forbidden.
+        Record that this signer leaves the vault with the version whose hash the owner enters, after confirming it with the administrators of the other participants. The hash must be one of the vault's `removal_offers`, replace this signer's current version and not be withdrawn, and this signer must hold no live acceptance or removal record for another version replacing the same previous version. The confirmation commits this signer: the owner cannot withdraw it, and it lapses only if that version is rejected. While it stands, this signer accepts no other version that follows the same previous version. Once that version takes effect, this signer is no longer a participant of the vault, and the other signers refuse signing sessions that include it. Problems: 404 `vault.not_found`; 409 `vault.restored_from_backup`; 422 `vault.removal_not_allowed`, whose `detail` equals exactly one of the tokens `unknown_hash`, `not_current`, `withdrawn` or `sibling_live`. Access: authenticated owner only. Operator and limited sessions forbidden.
       tags:
         - vault
       parameters:
@@ -1511,6 +1511,8 @@ components:
         enum:
           - received_at
           - -received_at
+          - expires_at
+          - -expires_at
         default: -received_at
     invitationStates:
       name: state
@@ -2374,7 +2376,7 @@ components:
     InvitationState:
       type: string
       description: |
-        Where this invitation stands for this signer: `pending` while it waits on this signer's managers; `accepted` once they accepted and before the version is final; `rejected` once this signer rejected it, by its managers or by itself when the deadline passed or the client stopped the operation; `expired` when the deadline passed without a decision of this signer; `final` once this signer verified the acceptances of every participant of the version; `withdrawn` once the version can no longer become this signer's version (a participant rejected it, another version replacing the same previous version became final, or this signer revoked its acceptance). New values may be added; show an unrecognized value as unknown.
+        Where this invitation stands for this signer: `pending` while it waits on this signer's managers; `accepted` once they accepted and before the version is final; `rejected` once this signer rejected it: its managers rejected it, or the signer rejected it on its own because no manager decided before the deadline or because the party that manages the vault's composition cancelled the change; `expired` when the deadline passed without a decision of this signer; `final` once this signer verified the acceptances of every participant of the version; `withdrawn` once the version can no longer become this signer's version (a participant rejected it, another version replacing the same previous version became final, or this signer revoked its acceptance). New values may be added; show an unrecognized value as unknown.
     VaultParticipant:
       type: object
       description: One co-participant of a vault as its manifest names it.
@@ -2393,7 +2395,7 @@ components:
           description: The seat this participant holds, in the same form as `InvitationSeat.seat`.
         required:
           type: boolean
-          description: Whether the access rule names this participant as mandatory.
+          description: Whether this participant holds a seat the access rule requires.
         identity_fingerprint:
           $ref: '#/components/schemas/Fingerprint'
         encryption_fingerprint:
@@ -2542,7 +2544,7 @@ components:
         accounts_losing_signing:
           type: array
           description: |
-            Ids of this vault's accounts that would lose signing once this version is in force: the holders that keep their seats would no longer satisfy the access rule of the account's own version. This signer computes the list from its own certificates. Accepting requires confirming exactly this list. Empty for kind `vault`.
+            Ids of this vault's accounts that would lose signing once this version is in force: the holders that keep their seats would no longer satisfy the access rule of the account's own version. This signer computes the list from the vault versions and accounts it holds. Accepting requires confirming exactly this list. Empty for kind `vault`.
           items:
             type: string
             format: uuid
@@ -2557,10 +2559,8 @@ components:
           description: The deadline for decisions on this version, by this signer's clock.
         decision:
           type: string
-          enum:
-            - accepted
-            - rejected
-          description: This signer's decision on the version. Absent until one is recorded.
+          description: |
+            This signer's decision on the version. Known values: `accepted` and `rejected`. Absent until one is recorded. New values may be added; clients must accept values not listed here.
         decided_at:
           type: string
           format: date-time
@@ -2630,20 +2630,20 @@ components:
       type: object
       additionalProperties: false
       description: |
-        The managers' confirmations for accepting a later vault version. For kind `replacement` every field is required, and a missing or false confirmation is refused with `invitation.marks_missing`. For kind `vault` the body may be omitted and is ignored when sent.
+        The managers' confirmations for accepting a later vault version. For kind `replacement` every field is required, and a missing field is refused with `invitation.marks_missing`. For kind `vault` the body may be omitted, and a well-formed body is ignored; an unknown field or a malformed value is refused with 400 `request.invalid` for either kind.
       properties:
         version_hash_confirmed:
           $ref: '#/components/schemas/Hash'
           description: |
-            The version hash the managers confirmed with the administrators of every other participant. Must equal the invitation's `vault_hash`.
+            The version hash the managers confirmed with the administrators of every other participant. Must equal the invitation's `vault_hash`; a different hash is refused with `invitation.marks_missing`.
         new_holders_confirmed:
           type: boolean
           description: |
-            Must be `true`: the managers confirmed with their administrators that the fingerprints of every new holder are the ones those nodes show.
+            Must be `true`: the managers confirmed with their administrators that the fingerprints of every new holder are the ones those nodes show. Any other value is refused with `invitation.marks_missing`.
         removed_participants_confirmed:
           type: array
           description: |
-            Exactly the invitation's `removed_participants`: for each one, its administrator, or the vault owner when that administrator is unreachable, confirmed that the node is lost or leaves with this version.
+            Exactly the invitation's `removed_participants`: for each one, its administrator, or the vault owner when that administrator is unreachable, confirmed that the node is lost or leaves with this version. A list that differs from the removed set is refused with `invitation.marks_missing`.
           items:
             type: string
             format: uuid
@@ -2667,7 +2667,7 @@ components:
     VaultState:
       type: string
       description: |
-        The signer-local lifecycle of one incoming vault invitation. The signer sees a vault only when its hub sends the invitation, and its own accept or reject is the only transition it ever drives; everything after `accepted` is ceremony progress the accounts list carries instead.
+        The signer-local lifecycle of one vault. The signer sees a vault when its hub sends the invitation to its first version, or the invitation to a later version that brings this signer into the vault; its own accept or reject is the only transition it ever drives. A signer that joined through a later version shows `accepted` once that version is in force, without having decided on the first version. Everything after `accepted` is ceremony progress the accounts list and the vault's version fields carry instead.
       enum:
         - invited
         - accepted
@@ -2675,13 +2675,13 @@ components:
         - expired
       x-enumDescriptions:
         invited: The hub's invitation arrived and waits on this manager's decision.
-        accepted: This signer accepted the vault's first version, or joined the vault through a later version; `membership` tells whether it still takes part.
+        accepted: This signer accepted the vault's first version, or joined the vault through a later version that is now in force; `membership` tells whether it still takes part.
         rejected: This signer rejected the vault manifest.
         expired: The acceptance window closed before a decision landed.
     RemovalRecord:
       type: object
       description: |
-        This signer's record that it leaves the vault with one version. Until that version is final or withdrawn, this signer considers no other version replacing the same previous version.
+        This signer's record that it leaves the vault with one version. The owner cannot withdraw it; it lapses only if that version is rejected. While it stands, this signer accepts no other version that follows the same previous version.
       required:
         - vault_hash
         - recorded_at
@@ -2722,7 +2722,7 @@ components:
     Vault:
       type: object
       description: |
-        One vault this signer was invited to or holds a share in. Its fields from `vault_hash` to `decided_at` describe the vault's first version and this signer's decision on it; the later-version fields describe where the vault stands now. Clients ignore unknown members.
+        One vault this signer was invited to or holds a share in. The fields from `vault_hash` to `decided_at` describe the vault's first version: its hash, its participants and access rule, and this signer's decision on it. A signer that joined through a later version never decided on the first version; for it these fields describe the first version as this signer received it with the version it joined by. They never show later holders. `current_vault_hash`, `sequence` and `own_seat` describe where the vault stands now. Clients ignore unknown members.
       required:
         - vault_id
         - state
@@ -2750,6 +2750,7 @@ components:
           description: The first version's manifest hash — what the owner compares out of band before accepting.
         participants:
           type: array
+          description: The first version's participants, not the current holders.
           items:
             $ref: '#/components/schemas/VaultParticipant'
         access_rule:

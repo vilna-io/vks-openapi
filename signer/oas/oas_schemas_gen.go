@@ -59,18 +59,20 @@ func (s *APIState) UnmarshalText(data []byte) error {
 }
 
 // The managers' confirmations for accepting a later vault version. For kind `replacement` every field
-// is required, and a missing or false confirmation is refused with `invitation.marks_missing`. For
-// kind `vault` the body may be omitted and is ignored when sent.
+// is required, and a missing field is refused with `invitation.marks_missing`. For kind `vault` the
+// body may be omitted, and a well-formed body is ignored; an unknown field or a malformed value is
+// refused with 400 `request.invalid` for either kind.
 // Ref: #/components/schemas/AcceptInvitationRequest
 type AcceptInvitationRequest struct {
 	// The version hash the managers confirmed with the administrators of every other participant. Must
-	// equal the invitation's `vault_hash`.
+	// equal the invitation's `vault_hash`; a different hash is refused with `invitation.marks_missing`.
 	VersionHashConfirmed OptHash `json:"version_hash_confirmed"`
 	// Must be `true`: the managers confirmed with their administrators that the fingerprints of every new
-	// holder are the ones those nodes show.
+	// holder are the ones those nodes show. Any other value is refused with `invitation.marks_missing`.
 	NewHoldersConfirmed OptBool `json:"new_holders_confirmed"`
 	// Exactly the invitation's `removed_participants`: for each one, its administrator, or the vault owner
 	// when that administrator is unreachable, confirmed that the node is lost or leaves with this version.
+	// A list that differs from the removed set is refused with `invitation.marks_missing`.
 	RemovedParticipantsConfirmed []uuid.UUID `json:"removed_participants_confirmed"`
 	// Exactly the invitation's `accounts_losing_signing`: the managers confirm that these accounts lose
 	// signing once this version is in force. A list that differs is refused with
@@ -5029,15 +5031,16 @@ type Invitation struct {
 	Warnings            []InvitationWarning `json:"warnings"`
 	// Ids of this vault's accounts that would lose signing once this version is in force: the holders that
 	// keep their seats would no longer satisfy the access rule of the account's own version. This signer
-	// computes the list from its own certificates. Accepting requires confirming exactly this list. Empty
-	// for kind `vault`.
+	// computes the list from the vault versions and accounts it holds. Accepting requires confirming
+	// exactly this list. Empty for kind `vault`.
 	AccountsLosingSigning []uuid.UUID `json:"accounts_losing_signing"`
 	AccessRule            AccessRule  `json:"access_rule"`
 	ReceivedAt            time.Time   `json:"received_at"`
 	// The deadline for decisions on this version, by this signer's clock.
 	ExpiresAt time.Time `json:"expires_at"`
-	// This signer's decision on the version. Absent until one is recorded.
-	Decision OptInvitationDecision `json:"decision"`
+	// This signer's decision on the version. Known values: `accepted` and `rejected`. Absent until one is
+	// recorded. New values may be added; clients must accept values not listed here.
+	Decision OptString `json:"decision"`
 	// When this signer's decision was recorded. Absent until one is recorded.
 	DecidedAt OptDateTime `json:"decided_at"`
 	// When this signer's managers revoked the acceptance. The acceptance itself stays signed.
@@ -5120,7 +5123,7 @@ func (s *Invitation) GetExpiresAt() time.Time {
 }
 
 // GetDecision returns the value of Decision.
-func (s *Invitation) GetDecision() OptInvitationDecision {
+func (s *Invitation) GetDecision() OptString {
 	return s.Decision
 }
 
@@ -5215,7 +5218,7 @@ func (s *Invitation) SetExpiresAt(val time.Time) {
 }
 
 // SetDecision sets the value of Decision.
-func (s *Invitation) SetDecision(val OptInvitationDecision) {
+func (s *Invitation) SetDecision(val OptString) {
 	s.Decision = val
 }
 
@@ -5237,48 +5240,6 @@ func (s *Invitation) SetExpiryNotice(val OptExpiryNotice) {
 // SetRevocableFrom sets the value of RevocableFrom.
 func (s *Invitation) SetRevocableFrom(val OptDateTime) {
 	s.RevocableFrom = val
-}
-
-// This signer's decision on the version. Absent until one is recorded.
-type InvitationDecision string
-
-const (
-	InvitationDecisionAccepted InvitationDecision = "accepted"
-	InvitationDecisionRejected InvitationDecision = "rejected"
-)
-
-// AllValues returns all InvitationDecision values.
-func (InvitationDecision) AllValues() []InvitationDecision {
-	return []InvitationDecision{
-		InvitationDecisionAccepted,
-		InvitationDecisionRejected,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s InvitationDecision) MarshalText() ([]byte, error) {
-	switch s {
-	case InvitationDecisionAccepted:
-		return []byte(s), nil
-	case InvitationDecisionRejected:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *InvitationDecision) UnmarshalText(data []byte) error {
-	switch InvitationDecision(data) {
-	case InvitationDecisionAccepted:
-		*s = InvitationDecisionAccepted
-		return nil
-	case InvitationDecisionRejected:
-		*s = InvitationDecisionRejected
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Ref: #/components/schemas/InvitationResponse
@@ -5363,6 +5324,8 @@ type InvitationSort string
 const (
 	InvitationSortReceivedAt      InvitationSort = "received_at"
 	InvitationSortMinusReceivedAt InvitationSort = "-received_at"
+	InvitationSortExpiresAt       InvitationSort = "expires_at"
+	InvitationSortMinusExpiresAt  InvitationSort = "-expires_at"
 )
 
 // AllValues returns all InvitationSort values.
@@ -5370,6 +5333,8 @@ func (InvitationSort) AllValues() []InvitationSort {
 	return []InvitationSort{
 		InvitationSortReceivedAt,
 		InvitationSortMinusReceivedAt,
+		InvitationSortExpiresAt,
+		InvitationSortMinusExpiresAt,
 	}
 }
 
@@ -5379,6 +5344,10 @@ func (s InvitationSort) MarshalText() ([]byte, error) {
 	case InvitationSortReceivedAt:
 		return []byte(s), nil
 	case InvitationSortMinusReceivedAt:
+		return []byte(s), nil
+	case InvitationSortExpiresAt:
+		return []byte(s), nil
+	case InvitationSortMinusExpiresAt:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -5393,6 +5362,12 @@ func (s *InvitationSort) UnmarshalText(data []byte) error {
 		return nil
 	case InvitationSortMinusReceivedAt:
 		*s = InvitationSortMinusReceivedAt
+		return nil
+	case InvitationSortExpiresAt:
+		*s = InvitationSortExpiresAt
+		return nil
+	case InvitationSortMinusExpiresAt:
+		*s = InvitationSortMinusExpiresAt
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -6786,52 +6761,6 @@ func (o OptInt64) Or(d int64) int64 {
 	return d
 }
 
-// NewOptInvitationDecision returns new OptInvitationDecision with value set to v.
-func NewOptInvitationDecision(v InvitationDecision) OptInvitationDecision {
-	return OptInvitationDecision{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptInvitationDecision is optional InvitationDecision.
-type OptInvitationDecision struct {
-	Value InvitationDecision
-	Set   bool
-}
-
-// IsSet returns true if OptInvitationDecision was set.
-func (o OptInvitationDecision) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptInvitationDecision) Reset() {
-	var v InvitationDecision
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptInvitationDecision) SetTo(v InvitationDecision) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptInvitationDecision) Get() (v InvitationDecision, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptInvitationDecision) Or(d InvitationDecision) InvitationDecision {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptInvitationSort returns new OptInvitationSort with value set to v.
 func NewOptInvitationSort(v InvitationSort) OptInvitationSort {
 	return OptInvitationSort{
@@ -8160,8 +8089,9 @@ func (s *RemovalOffer) SetSeats(val []InvitationSeat) {
 	s.Seats = val
 }
 
-// This signer's record that it leaves the vault with one version. Until that version is final or
-// withdrawn, this signer considers no other version replacing the same previous version.
+// This signer's record that it leaves the vault with one version. The owner cannot withdraw it; it
+// lapses only if that version is rejected. While it stands, this signer accepts no other version that
+// follows the same previous version.
 // Ref: #/components/schemas/RemovalRecord
 type RemovalRecord struct {
 	VaultHash  Hash      `json:"vault_hash"`
@@ -11872,16 +11802,20 @@ func (s *UserStatus) UnmarshalText(data []byte) error {
 	}
 }
 
-// One vault this signer was invited to or holds a share in. Its fields from `vault_hash` to
-// `decided_at` describe the vault's first version and this signer's decision on it; the later-version
-// fields describe where the vault stands now. Clients ignore unknown members.
+// One vault this signer was invited to or holds a share in. The fields from `vault_hash` to
+// `decided_at` describe the vault's first version: its hash, its participants and access rule, and
+// this signer's decision on it. A signer that joined through a later version never decided on the
+// first version; for it these fields describe the first version as this signer received it with the
+// version it joined by. They never show later holders. `current_vault_hash`, `sequence` and `own_seat`
+// describe where the vault stands now. Clients ignore unknown members.
 // Ref: #/components/schemas/Vault
 type Vault struct {
 	// The vault's id, identical to the hub's `vault_id` and to the `invitation_id` of its first version.
 	VaultID uuid.UUID  `json:"vault_id"`
 	State   VaultState `json:"state"`
 	// The first version's manifest hash — what the owner compares out of band before accepting.
-	VaultHash    Hash               `json:"vault_hash"`
+	VaultHash Hash `json:"vault_hash"`
+	// The first version's participants, not the current holders.
 	Participants []VaultParticipant `json:"participants"`
 	AccessRule   AccessRule         `json:"access_rule"`
 	ReceivedAt   time.Time          `json:"received_at"`
@@ -12090,7 +12024,7 @@ type VaultParticipant struct {
 	SignerID uuid.UUID `json:"signer_id"`
 	// The seat this participant holds, in the same form as `InvitationSeat.seat`.
 	Seat string `json:"seat"`
-	// Whether the access rule names this participant as mandatory.
+	// Whether this participant holds a seat the access rule requires.
 	Required              bool        `json:"required"`
 	IdentityFingerprint   Fingerprint `json:"identity_fingerprint"`
 	EncryptionFingerprint Fingerprint `json:"encryption_fingerprint"`
@@ -12219,9 +12153,12 @@ func (s *VaultSort) UnmarshalText(data []byte) error {
 	}
 }
 
-// The signer-local lifecycle of one incoming vault invitation. The signer sees a vault only when its
-// hub sends the invitation, and its own accept or reject is the only transition it ever drives;
-// everything after `accepted` is ceremony progress the accounts list carries instead.
+// The signer-local lifecycle of one vault. The signer sees a vault when its hub sends the invitation
+// to its first version, or the invitation to a later version that brings this signer into the vault;
+// its own accept or reject is the only transition it ever drives. A signer that joined through a later
+// version shows `accepted` once that version is in force, without having decided on the first version.
+// Everything after `accepted` is ceremony progress the accounts list and the vault's version fields
+// carry instead.
 // Ref: #/components/schemas/VaultState
 type VaultState string
 

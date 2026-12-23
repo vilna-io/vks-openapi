@@ -13,7 +13,7 @@ components:
           description: The seat this participant holds, in the same form as `InvitationSeat.seat`.
         required:
           type: boolean
-          description: Whether the access rule names this participant as mandatory.
+          description: Whether this participant holds a seat the access rule requires.
         identity_fingerprint:
           $ref: "../common/fingerprint.yaml#/components/schemas/Fingerprint"
         encryption_fingerprint:

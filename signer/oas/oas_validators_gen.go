@@ -4542,24 +4542,6 @@ func (s *Invitation) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.Decision.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "decision",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if value, ok := s.ExpiryNotice.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -4581,17 +4563,6 @@ func (s *Invitation) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s InvitationDecision) Validate() error {
-	switch s {
-	case "accepted":
-		return nil
-	case "rejected":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *InvitationResponse) Validate() error {
@@ -4663,6 +4634,10 @@ func (s InvitationSort) Validate() error {
 	case "received_at":
 		return nil
 	case "-received_at":
+		return nil
+	case "expires_at":
+		return nil
+	case "-expires_at":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

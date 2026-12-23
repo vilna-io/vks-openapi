@@ -522,19 +522,20 @@ func TestAcceptInvitationBodyIsOptionalAndClosed(t *testing.T) {
 	}
 }
 
-func TestInvitationKindAndStateAreOpenStrings(t *testing.T) {
+func TestInvitationKindStateAndDecisionAreOpenStrings(t *testing.T) {
 	if _, err := decodeInvitation(t, func(map[string]any) {}); err != nil {
 		t.Fatalf("valid invitation refused: %v", err)
 	}
 	invitation, err := decodeInvitation(t, func(fields map[string]any) {
 		fields["kind"] = "future_kind"
 		fields["state"] = "future_state"
+		fields["decision"] = "future_decision"
 		fields["warnings"] = []any{map[string]any{"kind": "future_warning", "signer_id": "019d0000-0000-7000-8000-0000000000a6"}}
 	})
 	if err != nil {
 		t.Fatalf("unknown kind, state or warning kind refused: %v", err)
 	}
-	if invitation.Kind != "future_kind" || string(invitation.State) != "future_state" || invitation.Warnings[0].Kind != "future_warning" {
+	if invitation.Kind != "future_kind" || string(invitation.State) != "future_state" || invitation.Decision.Value != "future_decision" || invitation.Warnings[0].Kind != "future_warning" {
 		t.Fatalf("open strings changed: %+v", invitation)
 	}
 }

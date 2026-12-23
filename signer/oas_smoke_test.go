@@ -913,6 +913,7 @@ func TestInvitationsAreTheirOwnResource(t *testing.T) {
 	vault := schemaComponent(t, "contract/schemas/vault/vault.yaml", "Vault")["properties"].(map[string]any)
 	for name, schema := range map[string]map[string]any{
 		"Invitation.kind":        invitation["kind"].(map[string]any),
+		"Invitation.decision":    invitation["decision"].(map[string]any),
 		"InvitationState":        schemaComponent(t, "contract/schemas/invitation/invitation_state.yaml", "InvitationState"),
 		"InvitationWarning.kind": warning["kind"].(map[string]any),
 		"Vault.membership":       vault["membership"].(map[string]any),

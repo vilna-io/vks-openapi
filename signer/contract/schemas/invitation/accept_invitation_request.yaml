@@ -5,26 +5,30 @@ components:
       additionalProperties: false
       description: >
         The managers' confirmations for accepting a later vault version. For kind
-        `replacement` every field is required, and a missing or false confirmation is
-        refused with `invitation.marks_missing`. For kind `vault` the body may be omitted
-        and is ignored when sent.
+        `replacement` every field is required, and a missing field is refused with
+        `invitation.marks_missing`. For kind `vault` the body may be omitted, and a
+        well-formed body is ignored; an unknown field or a malformed value is refused with
+        400 `request.invalid` for either kind.
       properties:
         version_hash_confirmed:
           $ref: "../common/hash.yaml#/components/schemas/Hash"
           description: >
             The version hash the managers confirmed with the administrators of every other
-            participant. Must equal the invitation's `vault_hash`.
+            participant. Must equal the invitation's `vault_hash`; a different hash is refused
+            with `invitation.marks_missing`.
         new_holders_confirmed:
           type: boolean
           description: >
             Must be `true`: the managers confirmed with their administrators that the
-            fingerprints of every new holder are the ones those nodes show.
+            fingerprints of every new holder are the ones those nodes show. Any other value is
+            refused with `invitation.marks_missing`.
         removed_participants_confirmed:
           type: array
           description: >
             Exactly the invitation's `removed_participants`: for each one, its administrator,
             or the vault owner when that administrator is unreachable, confirmed that the
-            node is lost or leaves with this version.
+            node is lost or leaves with this version. A list that differs from the removed
+            set is refused with `invitation.marks_missing`.
           items:
             type: string
             format: uuid
