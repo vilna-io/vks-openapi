@@ -4,7 +4,9 @@ components:
       type: object
       description: >
         One page of invitations of both kinds, in every state the filter admits. Items carry
-        `accounts_losing_signing_count` without the `accounts_losing_signing` ids.
+        `accounts_losing_signing_count`, `accounts_losing_restorability_count` and
+        `accounts_at_risk_hash` without the `accounts_losing_signing` and
+        `accounts_losing_restorability` ids.
       required: [items, pager]
       properties:
         items:
