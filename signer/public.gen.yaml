@@ -491,7 +491,7 @@ paths:
       operationId: revokeInvitation
       summary: Revoke acceptance
       description: |
-        Revoke this signer's acceptance of a version that cannot become final because a participant did not accept it and will not. The signer signs a rejection and the version is withdrawn for it. The acceptance itself stays signed: if the hub holds every acceptance, the version can still become final for participants that never see the rejection. Never revoke a version that every participant in fact accepted; wait for it to become final instead. Allowed only for an accepted invitation that is neither final nor withdrawn, after the hub's expiry notice arrived and from `revocable_from` on. Problems: 404 `invitation.not_found`; 422 `invitation.marks_missing` when `participants_checked` is not `true`, and `invitation.revocation_not_allowed`, whose `detail` equals exactly one of the tokens `final`, `withdrawn`, `no_expiry_notice`, `too_early` or `not_accepted`. Access: authenticated owner only. Operator and limited sessions forbidden.
+        Revoke this signer's acceptance of a version that cannot become final because a participant did not accept it and will not. The signer signs a rejection and the version is withdrawn for it. The acceptance itself stays signed: if the hub holds every acceptance, the version can still become final for participants that never see the rejection. Never revoke a version that every participant in fact accepted; wait for it to become final instead. Allowed only for an accepted invitation that is neither final nor withdrawn, after the hub's expiry notice arrived and from `revocable_from` on. A signer restored from a backup cannot tell whether the version took effect while it was away, so it revokes nothing in a vault until the restored-from-backup mark is cleared. Problems: 404 `invitation.not_found`; 409 `vault.restored_from_backup`; 422 `invitation.marks_missing` when `participants_checked` is not `true`, and `invitation.revocation_not_allowed`, whose `detail` equals exactly one of the tokens `final`, `withdrawn`, `no_expiry_notice`, `too_early` or `not_accepted`. Access: authenticated owner only. Operator and limited sessions forbidden.
       tags:
         - invitation
       parameters:
@@ -518,6 +518,8 @@ paths:
           $ref: '#/components/responses/forbidden'
         '404':
           $ref: '#/components/responses/notFound'
+        '409':
+          $ref: '#/components/responses/conflict'
         '422':
           $ref: '#/components/responses/precondition'
         '503':
