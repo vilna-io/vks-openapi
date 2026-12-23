@@ -1,0 +1,13 @@
+components:
+  schemas:
+    RevokeInvitationRequest:
+      type: object
+      additionalProperties: false
+      required: [participants_checked]
+      properties:
+        participants_checked:
+          type: boolean
+          description: >
+            Must be `true`: the managers confirmed with the other administrators that at least
+            one participant did not accept this version, as its own node shows, or is lost and
+            missing from the hub's expiry notice. `false` is refused with `invitation.marks_missing`.

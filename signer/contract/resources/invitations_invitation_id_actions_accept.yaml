@@ -1,11 +1,30 @@
 post:
   operationId: acceptInvitation
   summary: Accept invitation
-  description: "Commit the local owner's acceptance of a pending vault invitation and return its updated projection. Access: authenticated owner only. Operator and limited sessions forbidden."
+  description: >
+    Commit the local owner's acceptance of a pending invitation and return it updated.
+    An acceptance cannot be taken back. It stays signed even if this signer later revokes it.
+    For kind `replacement` the body and every confirmation in it are required; for kind
+    `vault` the body may be omitted, and a well-formed body is ignored. An unknown field or
+    a malformed value is refused with 400 `request.invalid` for either kind.
+    Problems: 404 `invitation.not_found`; 409 `invitation.not_pending`,
+    `invitation.withdrawn`, `invitation.sibling_live` (this signer already holds a live
+    acceptance or removal record for another version replacing the same previous version),
+    `vault.restored_from_backup`, and for kind `vault` `vault.decision_conflict`,
+    `vault.not_invited`, `vault.immutable_mismatch`; 422 `invitation.expired`,
+    `invitation.marks_missing`, `invitation.accounts_unconfirmed`, and for kind `vault`
+    `vault.expired`.
+    Access: authenticated owner only. Operator and limited sessions forbidden.
   tags: [invitation]
   parameters:
     - $ref: "../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
     - $ref: "../parameters/path/invitation_id.yaml#/components/parameters/InvitationId"
+  requestBody:
+    required: false
+    content:
+      application/json:
+        schema:
+          $ref: "../schemas/invitation/accept_invitation_request.yaml#/components/schemas/AcceptInvitationRequest"
   responses:
     "401":
       $ref: "../responses/problems/unauthorized.yaml#/components/responses/unauthorized"
@@ -16,7 +35,7 @@ post:
       content:
         application/json:
           schema:
-            $ref: "../schemas/vault/vault_response.yaml#/components/schemas/VaultResponse"
+            $ref: "../schemas/invitation/invitation_response.yaml#/components/schemas/InvitationResponse"
     "400":
       $ref: "../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
     "404":

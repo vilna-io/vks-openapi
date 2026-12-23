@@ -2,9 +2,8 @@ get:
   operationId: getInvitation
   summary: Get invitation
   description: >
+    Get one invitation by its id. An unknown id is refused with 404 `invitation.not_found`.
     Access: authenticated owner only. Operator and limited sessions forbidden.
-    Get one invitation. An invitation is a vault projection in the `invited` state, so
-    the invitation's id is the vault's id.
   tags: [invitation]
   parameters:
     - $ref: "../parameters/header/signer_activity.yaml#/components/parameters/SignerActivity"
@@ -19,7 +18,7 @@ get:
       content:
         application/json:
           schema:
-            $ref: "../schemas/vault/vault_response.yaml#/components/schemas/VaultResponse"
+            $ref: "../schemas/invitation/invitation_response.yaml#/components/schemas/InvitationResponse"
     "400":
       $ref: "../responses/problems/invalid_request.yaml#/components/responses/invalidRequest"
     "404":

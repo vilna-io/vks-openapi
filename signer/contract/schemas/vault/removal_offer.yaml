@@ -1,0 +1,27 @@
+components:
+  schemas:
+    RemovalOffer:
+      type: object
+      description: >
+        A later version that removes this signer from the vault, as the hub sent it: its
+        hash, the version it replaces and what it changes. The owner can confirm the
+        removal with this hash.
+      required: [vault_hash, previous_vault_hash, sequence, received_at, seats]
+      properties:
+        vault_hash:
+          $ref: "../common/hash.yaml#/components/schemas/Hash"
+        previous_vault_hash:
+          $ref: "../common/hash.yaml#/components/schemas/Hash"
+        sequence:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 63
+          description: The version's depth in the vault's chain of versions.
+        received_at:
+          type: string
+          format: date-time
+        seats:
+          type: array
+          items:
+            $ref: "../invitation/invitation_seat.yaml#/components/schemas/InvitationSeat"

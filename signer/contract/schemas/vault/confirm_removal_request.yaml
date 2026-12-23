@@ -1,0 +1,10 @@
+components:
+  schemas:
+    ConfirmRemovalRequest:
+      type: object
+      additionalProperties: false
+      required: [vault_hash]
+      properties:
+        vault_hash:
+          $ref: "../common/hash.yaml#/components/schemas/Hash"
+          description: The hash of the version that removes this signer, as the administrators confirmed it.

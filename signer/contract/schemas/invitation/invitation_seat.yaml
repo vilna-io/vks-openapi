@@ -1,0 +1,26 @@
+components:
+  schemas:
+    InvitationSeat:
+      type: object
+      description: >
+        One seat of the proposed vault version and who holds it. A seat is the name a
+        share of the vault's key is bound to; it outlives the signer holding it.
+      required: [seat, required, holder]
+      properties:
+        seat:
+          type: string
+          description: >
+            The seat's name: `urn:vks:seat:` followed by a UUID, or `urn:vks:signer:`
+            followed by the signer id of the participant a first version gave it to.
+        required:
+          type: boolean
+          description: Whether the access rule names this seat as mandatory.
+        holder:
+          $ref: "../vault/vault_participant.yaml#/components/schemas/VaultParticipant"
+          description: The participant holding this seat in the proposed version.
+        previous_holder:
+          $ref: "../vault/vault_participant.yaml#/components/schemas/VaultParticipant"
+          description: >
+            The participant that held this seat in the previous version. Present only when
+            the proposed version gives the seat to a new holder; compare both holders'
+            fingerprints with their administrators before accepting.

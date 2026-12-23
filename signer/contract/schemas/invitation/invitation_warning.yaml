@@ -1,0 +1,17 @@
+components:
+  schemas:
+    InvitationWarning:
+      type: object
+      description: Something the managers must weigh before deciding.
+      required: [kind, signer_id]
+      properties:
+        kind:
+          type: string
+          description: >
+            What the warning is about. Known value: `keeps_removed_participant`, the version
+            keeps a participant that a version already accepted by this signer's managers
+            removed. New values may be added; show an unrecognized value as a generic warning.
+        signer_id:
+          type: string
+          format: uuid
+          description: The participant the warning concerns.

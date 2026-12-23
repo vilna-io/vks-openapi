@@ -42,16 +42,18 @@ var expectedResourceRefs = map[string]string{
 	"/invitations/{invitation_id}":                "./resources/invitations_invitation_id.yaml",
 	"/invitations/{invitation_id}/actions/accept": "./resources/invitations_invitation_id_actions_accept.yaml",
 	"/invitations/{invitation_id}/actions/reject": "./resources/invitations_invitation_id_actions_reject.yaml",
-	"/vaults":                                "./resources/vaults.yaml",
-	"/vaults/{vault_id}":                     "./resources/vaults_vault_id.yaml",
-	"/accounts":                              "./resources/accounts.yaml",
-	"/accounts/{account_id}":                 "./resources/accounts_account_id.yaml",
-	"/transactions":                          "./resources/transactions.yaml",
-	"/transactions/{transaction_id}":         "./resources/transactions_transaction_id.yaml",
-	"/transactions/{transaction_id}/context": "./resources/transactions_transaction_id_context.yaml",
+	"/invitations/{invitation_id}/actions/revoke": "./resources/invitations_invitation_id_actions_revoke.yaml",
+	"/vaults":            "./resources/vaults.yaml",
+	"/vaults/{vault_id}": "./resources/vaults_vault_id.yaml",
+	"/vaults/{vault_id}/actions/confirm-removal": "./resources/vaults_vault_id_actions_confirm_removal.yaml",
+	"/accounts":                                      "./resources/accounts.yaml",
+	"/accounts/{account_id}":                         "./resources/accounts_account_id.yaml",
+	"/transactions":                                  "./resources/transactions.yaml",
+	"/transactions/{transaction_id}":                 "./resources/transactions_transaction_id.yaml",
+	"/transactions/{transaction_id}/context":         "./resources/transactions_transaction_id_context.yaml",
 	"/transactions/{transaction_id}/actions/approve": "./resources/transactions_transaction_id_actions_approve.yaml",
 	"/transactions/{transaction_id}/actions/reject":  "./resources/transactions_transaction_id_actions_reject.yaml",
-	"/audit-events": "./resources/audit-events/index.yaml",
+	"/audit-events":                                  "./resources/audit-events/index.yaml",
 }
 
 var expectedOperationIDs = map[string]string{
@@ -87,8 +89,10 @@ var expectedOperationIDs = map[string]string{
 	"GET /invitations/{invitation_id}":                    "getInvitation",
 	"POST /invitations/{invitation_id}/actions/accept":    "acceptInvitation",
 	"POST /invitations/{invitation_id}/actions/reject":    "rejectInvitation",
+	"POST /invitations/{invitation_id}/actions/revoke":    "revokeInvitation",
 	"GET /vaults":                                         "listVaults",
 	"GET /vaults/{vault_id}":                              "getVault",
+	"POST /vaults/{vault_id}/actions/confirm-removal":     "confirmVaultRemoval",
 	"GET /accounts":                                       "listAccounts",
 	"GET /accounts/{account_id}":                          "getAccount",
 	"GET /transactions":                                   "listTransactions",
@@ -104,6 +108,7 @@ var expectedListPaginationRefs = map[string][]string{
 		"../parameters/query/limit.yaml#/components/parameters/limit",
 		"../parameters/query/page.yaml#/components/parameters/page",
 		"../parameters/query/sort.yaml#/components/parameters/invitationSort",
+		"../parameters/query/invitations_filter.yaml#/components/parameters/invitationStates",
 	},
 	"GET /vaults": {
 		"../parameters/query/limit.yaml#/components/parameters/limit",
@@ -589,7 +594,14 @@ func TestRequestBodyOperationAllowlist(t *testing.T) {
 		"POST /hub-pairing/actions/begin":       "../../../schemas/pairing/begin_hub_pairing_request.yaml#/components/schemas/BeginHubPairingRequest",
 		"PUT /settings":                         "../schemas/settings/update_settings_request.yaml#/components/schemas/UpdateSettingsRequest",
 		"PUT /settings/rpc-sources/{chain_gid}": "../schemas/settings/rpc_source.yaml#/components/schemas/ReplaceRPCSourceRequest",
+
+		"POST /invitations/{invitation_id}/actions/accept": "../schemas/invitation/accept_invitation_request.yaml#/components/schemas/AcceptInvitationRequest",
+		"POST /invitations/{invitation_id}/actions/revoke": "../schemas/invitation/revoke_invitation_request.yaml#/components/schemas/RevokeInvitationRequest",
+		"POST /vaults/{vault_id}/actions/confirm-removal":  "../schemas/vault/confirm_removal_request.yaml#/components/schemas/ConfirmRemovalRequest",
 	}
+	// A first version's acceptance takes no body; a later version's needs one,
+	// which the service, not the schema, requires by the invitation's kind.
+	optionalRequestBodies := map[string]bool{"POST /invitations/{invitation_id}/actions/accept": true}
 	for key := range expectedOperationIDs {
 		method, path, ok := strings.Cut(key, " ")
 		if !ok {
@@ -609,8 +621,8 @@ func TestRequestBodyOperationAllowlist(t *testing.T) {
 		if !hasRequestBody || !ok {
 			t.Fatalf("%s request body = %#v; want an object", key, requestBody)
 		}
-		if required, _ := body["required"].(bool); !required {
-			t.Fatalf("%s request body is not required", key)
+		if required, _ := body["required"].(bool); required == optionalRequestBodies[key] {
+			t.Fatalf("%s request body required = %v; want %v", key, required, !optionalRequestBodies[key])
 		}
 		content, ok := body["content"].(map[string]any)
 		if !ok || len(content) != 1 {
@@ -796,7 +808,11 @@ func TestManagerSchemasExposeBindingsButNotSecretsOrArtifactBytes(t *testing.T) 
 	}{
 		"Vault": {
 			path:   "contract/schemas/vault/vault.yaml",
-			fields: []string{"vault_id", "state", "vault_hash", "participants", "access_rule", "received_at", "expires_at"},
+			fields: []string{"vault_id", "state", "vault_hash", "participants", "access_rule", "received_at", "expires_at", "sequence", "own_seat", "membership", "replacement_in_progress", "version_conflict", "restored_from_backup", "removal_offers"},
+		},
+		"Invitation": {
+			path:   "contract/schemas/invitation/invitation.yaml",
+			fields: []string{"invitation_id", "kind", "vault_id", "sequence", "vault_hash", "state", "seats", "removed_participants", "warnings", "accounts_losing_signing", "access_rule", "received_at", "expires_at"},
 		},
 		"Account": {
 			path:   "contract/schemas/account/account.yaml",
@@ -859,10 +875,10 @@ func TestManagerSchemasExposeBindingsButNotSecretsOrArtifactBytes(t *testing.T) 
 	}
 }
 
-// TestInvitationIdIsTheVaultId pins the 2.0.0 invitation shape: an invitation
-// is not its own object with its own opaque pid any more — it is the vault
-// projection in the `invited` state, addressed by the vault's id.
-func TestInvitationIdIsTheVaultId(t *testing.T) {
+// TestInvitationsAreTheirOwnResource pins the invitation shape: an invitation
+// names one vault version and has its own id, while the vault lifecycle keeps
+// its closed four states.
+func TestInvitationsAreTheirOwnResource(t *testing.T) {
 	parameter := parameterComponent(t, "contract/parameters/path/invitation_id.yaml", "InvitationId")
 	parameterSchema, ok := parameter["schema"].(map[string]any)
 	if !ok || parameterSchema["type"] != "string" || parameterSchema["format"] != "uuid" {
@@ -874,27 +890,37 @@ func TestInvitationIdIsTheVaultId(t *testing.T) {
 		t.Fatalf("VaultState enum = %#v; want exactly %v in this order", got, want)
 	}
 
-	listInvitations := schemaComponent(t,
-		"contract/schemas/vault/list_invitations_response.yaml", "ListInvitationsResponse")
-	items, ok := listInvitations["properties"].(map[string]any)["items"].(map[string]any)
-	if !ok {
-		t.Fatalf("ListInvitationsResponse items = %#v; want a property", listInvitations["properties"])
-	}
-	itemSchema, ok := items["items"].(map[string]any)
-	if !ok {
-		t.Fatalf("ListInvitationsResponse items.items = %#v; want the Vault projection", items)
-	}
-	if got, want := itemSchema["$ref"], "./vault.yaml#/components/schemas/Vault"; got != want {
-		t.Fatalf("ListInvitationsResponse items ref = %#v; want %q", got, want)
+	for _, tc := range []struct{ path, name, property, ref string }{
+		{"contract/schemas/invitation/list_invitations_response.yaml", "ListInvitationsResponse", "items", "./invitation.yaml#/components/schemas/Invitation"},
+		{"contract/schemas/invitation/invitation_response.yaml", "InvitationResponse", "item", "./invitation.yaml#/components/schemas/Invitation"},
+		{"contract/schemas/vault/vault_response.yaml", "VaultResponse", "item", "./vault.yaml#/components/schemas/Vault"},
+	} {
+		property, ok := schemaComponent(t, tc.path, tc.name)["properties"].(map[string]any)[tc.property].(map[string]any)
+		if !ok {
+			t.Fatalf("%s.%s is not a property", tc.name, tc.property)
+		}
+		if items, isArray := property["items"].(map[string]any); isArray {
+			property = items
+		}
+		if got := property["$ref"]; got != tc.ref {
+			t.Fatalf("%s.%s ref = %#v; want %q", tc.name, tc.property, got, tc.ref)
+		}
 	}
 
-	single := schemaComponent(t, "contract/schemas/vault/vault_response.yaml", "VaultResponse")
-	item, ok := single["properties"].(map[string]any)["item"].(map[string]any)
-	if !ok {
-		t.Fatalf("VaultResponse item = %#v; want a property", single["properties"])
-	}
-	if got, want := item["$ref"], "./vault.yaml#/components/schemas/Vault"; got != want {
-		t.Fatalf("VaultResponse item ref = %#v; want %q", got, want)
+	// Kinds, states, warnings and membership admit future values.
+	invitation := schemaComponent(t, "contract/schemas/invitation/invitation.yaml", "Invitation")["properties"].(map[string]any)
+	warning := schemaComponent(t, "contract/schemas/invitation/invitation_warning.yaml", "InvitationWarning")["properties"].(map[string]any)
+	vault := schemaComponent(t, "contract/schemas/vault/vault.yaml", "Vault")["properties"].(map[string]any)
+	for name, schema := range map[string]map[string]any{
+		"Invitation.kind":        invitation["kind"].(map[string]any),
+		"Invitation.decision":    invitation["decision"].(map[string]any),
+		"InvitationState":        schemaComponent(t, "contract/schemas/invitation/invitation_state.yaml", "InvitationState"),
+		"InvitationWarning.kind": warning["kind"].(map[string]any),
+		"Vault.membership":       vault["membership"].(map[string]any),
+	} {
+		if _, closed := schema["enum"]; closed || schema["type"] != "string" {
+			t.Errorf("%s = %#v; want an open string", name, schema)
+		}
 	}
 }
 
@@ -1688,13 +1714,24 @@ func TestCollectionStateFilterDeclarations(t *testing.T) {
 	}{
 		{"transactions_filter", "transactionStates", "transaction/transaction_state.yaml#/components/schemas/TransactionState", 8},
 		{"vaults_filter", "vaultStates", "vault/vault_state.yaml#/components/schemas/VaultState", 4},
+		{"invitations_filter", "invitationStates", "", 6},
 	} {
 		p := parameterComponent(t, "contract/parameters/query/"+tc.file+".yaml", tc.key)
 		if p["name"] != "state" || p["in"] != "query" || p["required"] != false || p["style"] != "form" || p["explode"] != true {
 			t.Fatalf("invalid state parameter: %#v", p)
 		}
 		s := p["schema"].(map[string]any)
-		if s["type"] != "array" || s["maxItems"] != tc.max || s["items"].(map[string]any)["$ref"] != "../../schemas/"+tc.enum {
+		if s["type"] != "array" || s["maxItems"] != tc.max {
+			t.Fatalf("invalid state schema: %#v", s)
+		}
+		items := s["items"].(map[string]any)
+		if tc.enum == "" {
+			// The invitation state is an open string in responses, so the
+			// filter closes its own list to refuse unknown values.
+			if got := stringSlice(t, items["enum"]); len(got) != tc.max {
+				t.Fatalf("invalid state filter values: %#v", items)
+			}
+		} else if items["$ref"] != "../../schemas/"+tc.enum {
 			t.Fatalf("invalid state schema: %#v", s)
 		}
 		for _, key := range []string{"minItems", "default", "uniqueItems"} {
