@@ -442,6 +442,7 @@ const invitationFixture = `{
 	}],
 	"removed_participants": ["019d0000-0000-7000-8000-0000000000a5"],
 	"warnings": [{"kind": "keeps_removed_participant", "signer_id": "019d0000-0000-7000-8000-0000000000a6"}],
+	"accounts_losing_signing_count": 0,
 	"accounts_losing_signing": [],
 	"access_rule": {"required_signer_ids": ["019d0000-0000-7000-8000-0000000000a4"], "additional_signer_ids": [], "threshold_k": 0},
 	"received_at": "2026-12-01T00:00:00Z",

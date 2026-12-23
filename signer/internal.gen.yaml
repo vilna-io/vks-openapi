@@ -2495,7 +2495,7 @@ components:
         - seats
         - removed_participants
         - warnings
-        - accounts_losing_signing
+        - accounts_losing_signing_count
         - access_rule
         - received_at
         - expires_at
@@ -2541,10 +2541,17 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/InvitationWarning'
+        accounts_losing_signing_count:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 100000
+          description: |
+            How many of this vault's accounts would lose signing once this version is in force: the holders that keep their seats would no longer satisfy the access rule of the account's own version. This signer computes it from the vault versions and accounts it holds. 0 for kind `vault`.
         accounts_losing_signing:
           type: array
           description: |
-            Ids of this vault's accounts that would lose signing once this version is in force: the holders that keep their seats would no longer satisfy the access rule of the account's own version. This signer computes the list from the vault versions and accounts it holds. Accepting requires confirming exactly this list. Empty for kind `vault`.
+            Ids of the accounts counted by `accounts_losing_signing_count`. Present when one invitation is returned: by `GET /invitations/{invitation_id}` and by the accept, reject and revoke actions. Absent from the items of `GET /invitations`, which carry only the count. Accepting requires confirming exactly this list, so read the invitation itself before accepting it. Empty for kind `vault`.
           items:
             type: string
             format: uuid
@@ -2608,7 +2615,8 @@ components:
           minimum: 1
     ListInvitationsResponse:
       type: object
-      description: One page of invitations of both kinds, in every state the filter admits.
+      description: |
+        One page of invitations of both kinds, in every state the filter admits. Items carry `accounts_losing_signing_count` without the `accounts_losing_signing` ids.
       required:
         - items
         - pager
