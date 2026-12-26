@@ -28,7 +28,7 @@ components:
           type: integer
           format: int64
           minimum: 0
-          description: The account's key epoch — 0 until its first DKG completes.
+          description: "The key epoch of the certificate the account is current on: 0 from its key generation, greater after each completed transfer of the account to a later version of its vault."
         state:
           $ref: "./account_state.yaml#/components/schemas/AccountState"
         public_key:

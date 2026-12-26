@@ -13,6 +13,7 @@
 - New problem codes: `invitation.not_found`, `invitation.not_pending`, `invitation.expired`, `invitation.withdrawn`, `invitation.sibling_live`, `invitation.marks_missing`, `invitation.accounts_unconfirmed`, `invitation.revocation_not_allowed`, `vault.restored_from_backup`, `vault.removal_not_allowed`.
 - Breaking: the invitation routes return `Invitation` instead of `Vault`, `ListInvitationsResponse` lists `Invitation` items, `invitationSort` no longer offers `state` or `-state` (the invitation state is an open string), and `Vault` and `VaultParticipant` have new required fields.
 - Add `GET /v1/hub-support` (contract 0.15.0): the release and capabilities the signer announced, the coordination hub's support state for it, and the latest verified support policy. Additive; `state` is an open string. `state` is `unknown` both before the first answer and for a state the signer does not recognize; `observed_at` tells them apart.
+- `Account.key_epoch` is described as the key epoch of the certificate the account is current on: it rises with each completed transfer of the account to a later version of its vault. The field and its type are unchanged.
 - Update code generation and development tooling without changing HTTP behavior.
 - Verify generated artifacts in isolated trees and use immutable compatibility baselines.
 - Clarify nullable transaction views.
