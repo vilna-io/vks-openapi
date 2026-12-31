@@ -4391,7 +4391,7 @@ func (s *Invitation) Validate() error {
 		if err := (validate.Array{
 			MinLength:    0,
 			MinLengthSet: false,
-			MaxLength:    5,
+			MaxLength:    4,
 			MaxLengthSet: true,
 		}).ValidateLength(len(s.RemovedParticipants)); err != nil {
 			return errors.Wrap(err, "array")
@@ -4425,18 +4425,18 @@ func (s *Invitation) Validate() error {
 			MultipleOfSet: false,
 			MultipleOf:    0,
 			Pattern:       nil,
-		}).Validate(int64(s.AccountsLosingSigningCount)); err != nil {
+		}).Validate(int64(s.AccountsAtRiskCount)); err != nil {
 			return errors.Wrap(err, "int")
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "accounts_losing_signing_count",
+			Name:  "accounts_at_risk_count",
 			Error: err,
 		})
 	}
 	if err := func() error {
-		if s.AccountsLosingSigning == nil {
+		if s.AccountsAtRisk == nil {
 			return nil // optional
 		}
 		if err := (validate.Array{
@@ -4444,13 +4444,13 @@ func (s *Invitation) Validate() error {
 			MinLengthSet: false,
 			MaxLength:    1000000,
 			MaxLengthSet: true,
-		}).ValidateLength(len(s.AccountsLosingSigning)); err != nil {
+		}).ValidateLength(len(s.AccountsAtRisk)); err != nil {
 			return errors.Wrap(err, "array")
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "accounts_losing_signing",
+			Name:  "accounts_at_risk",
 			Error: err,
 		})
 	}
@@ -4529,6 +4529,29 @@ func (s *InvitationSeat) Validate() error {
 	}
 
 	var failures []validate.FieldError
+	if err := func() error {
+		if err := (validate.String{
+			MinLength:     0,
+			MinLengthSet:  false,
+			MaxLength:     0,
+			MaxLengthSet:  false,
+			Email:         false,
+			Hostname:      false,
+			Regex:         regexMap["^urn:vks:seat:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"],
+			MinNumeric:    0,
+			MinNumericSet: false,
+			MaxNumeric:    0,
+			MaxNumericSet: false,
+		}).Validate(string(s.Seat)); err != nil {
+			return errors.Wrap(err, "string")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "seat",
+			Error: err,
+		})
+	}
 	if err := func() error {
 		if err := s.Holder.Validate(); err != nil {
 			return err

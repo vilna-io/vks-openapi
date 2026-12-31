@@ -36,9 +36,9 @@ components:
           $ref: "../common/hash.yaml#/components/schemas/Hash"
           description: >
             The invitation's `accounts_at_risk_hash`: the managers confirm that the accounts of
-            `accounts_losing_signing` lose signing once this version is in force. When nothing
-            is at risk it is
-            the hash of the empty list. It must equal the hash this signer computes when the
+            `accounts_at_risk` could not be brought to this version and keep signing only with
+            the signers of their own version, the removed ones included, while they run. When
+            nothing is at risk it is the hash of the empty list. It must equal the hash this signer computes when the
             acceptance is committed; a different hash is refused with
             `invitation.accounts_unconfirmed`, and the managers read the invitation again and
             repeat the acceptance with its new hash.

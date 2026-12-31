@@ -9,9 +9,10 @@ components:
       properties:
         seat:
           type: string
+          pattern: "^urn:vks:seat:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
           description: >
-            The seat's name: `urn:vks:seat:` followed by a UUID, or `urn:vks:signer:`
-            followed by the signer id of the participant a first version gave it to.
+            The seat's name: `urn:vks:seat:` followed by a non-nil UUID in canonical lowercase
+            form, and nothing else.
         required:
           type: boolean
           description: Whether the access rule names this seat as mandatory.

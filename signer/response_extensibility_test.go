@@ -96,7 +96,7 @@ const vaultFixture = `{
 	"vault_hash": "sha256:` + "5555555555555555555555555555555555555555555555555555555555555555" + `",
 	"participants": [{
 		"signer_id": "019d0000-0000-7000-8000-0000000000b2",
-		"seat": "urn:vks:signer:019d0000-0000-7000-8000-0000000000b2",
+		"seat": "urn:vks:seat:019d0000-0000-7000-8000-0000000000b3",
 		"required": true,
 		"identity_fingerprint": "sha256:` + "6666666666666666666666666666666666666666666666666666666666666666" + `",
 		"encryption_fingerprint": "sha256:` + "7777777777777777777777777777777777777777777777777777777777777777" + `"
@@ -104,7 +104,7 @@ const vaultFixture = `{
 	"access_rule": {"required_signer_ids": ["019d0000-0000-7000-8000-0000000000b2"], "additional_signer_ids": [], "threshold_k": 0},
 	"received_at": "2026-12-01T00:00:00Z",
 	"sequence": 1,
-	"own_seat": "urn:vks:signer:019d0000-0000-7000-8000-0000000000b2",
+	"own_seat": "urn:vks:seat:019d0000-0000-7000-8000-0000000000b3",
 	"membership": "member",
 	"replacement_in_progress": false,
 	"version_conflict": false,

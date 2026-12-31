@@ -441,8 +441,8 @@ const invitationFixture = `{
 	}],
 	"removed_participants": ["019d0000-0000-7000-8000-0000000000a5"],
 	"warnings": [{"kind": "keeps_removed_participant", "signer_id": "019d0000-0000-7000-8000-0000000000a6"}],
-	"accounts_losing_signing_count": 0,
-	"accounts_losing_signing": [],
+	"accounts_at_risk_count": 0,
+	"accounts_at_risk": [],
 	"accounts_at_risk_hash": "sha256:600e751dd64f1f3fb86ae9bd0d54e3a6a1762af31d15567898830b4adbe60b4b",
 	"access_rule": {"required_signer_ids": ["019d0000-0000-7000-8000-0000000000a4"], "additional_signer_ids": [], "threshold_k": 0},
 	"received_at": "2026-12-01T00:00:00Z",
@@ -546,7 +546,7 @@ func TestAcceptConfirmsByTheAtRiskHash(t *testing.T) {
 		called     bool
 	}{
 		{"at-risk hash", `{"accounts_at_risk_hash":"` + hash + `"}`, true},
-		{"id list", `{"accounts_at_risk_hash":"` + hash + `","accounts_losing_signing_confirmed":[]}`, false},
+		{"id list", `{"accounts_at_risk_hash":"` + hash + `","accounts_at_risk_confirmed":[]}`, false},
 		{"malformed hash", `{"accounts_at_risk_hash":"sha256:ABC"}`, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -638,10 +638,13 @@ func TestInvitationListsAreBounded(t *testing.T) {
 		mutate func(map[string]any)
 		valid  bool
 	}{
-		{"five removed participants", func(fields map[string]any) { fields["removed_participants"] = participants(5) }, true},
-		{"six removed participants", func(fields map[string]any) { fields["removed_participants"] = participants(6) }, false},
-		{"a million accounts losing signing", func(fields map[string]any) { fields["accounts_losing_signing_count"] = 1000000 }, true},
-		{"over a million accounts losing signing", func(fields map[string]any) { fields["accounts_losing_signing_count"] = 1000001 }, false},
+		{"four removed participants", func(fields map[string]any) { fields["removed_participants"] = participants(4) }, true},
+		{"five removed participants", func(fields map[string]any) { fields["removed_participants"] = participants(5) }, false},
+		{"a million accounts at risk", func(fields map[string]any) { fields["accounts_at_risk_count"] = 1000000 }, true},
+		{"over a million accounts at risk", func(fields map[string]any) { fields["accounts_at_risk_count"] = 1000001 }, false},
+		{"a signer name as a seat", func(fields map[string]any) {
+			fields["seats"].([]any)[0].(map[string]any)["seat"] = "urn:vks:signer:019d0000-0000-7000-8000-0000000000a4"
+		}, false},
 	} {
 		if _, err := decodeInvitation(t, tc.mutate); (err == nil) != tc.valid {
 			t.Errorf("%s: err %v", tc.name, err)

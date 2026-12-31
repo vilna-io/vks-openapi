@@ -6,9 +6,12 @@ components:
         Where this invitation stands for this signer: `pending` while it waits on this
         signer's managers; `accepted` once they accepted and before the version is final;
         `rejected` once this signer rejected it: its managers rejected it, or the signer
-        rejected it on its own because no manager decided before the deadline or because
-        the party that manages the vault's composition cancelled the change; `expired` when the deadline
-        passed without a decision of this signer; `final` once this signer verified the
+        rejected it on its own, either because the deadline of a later version passed with
+        no manager decision or because the party that manages the vault's composition
+        cancelled the change; `expired` when the deadline passed and this signer recorded
+        neither a decision nor a rejection of its own: always for a first version, which the
+        signer never rejects on its own, and for a later version until the signer's own
+        rejection is stored or when the signer cannot store one; `final` once this signer verified the
         acceptances of every participant of the version; `withdrawn` once the version can
         no longer become this signer's version (a participant rejected it, another version
         replacing the same previous version became final, or this signer revoked its

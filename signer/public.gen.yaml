@@ -1973,7 +1973,7 @@ components:
       type: string
       maxLength: 64
       pattern: ^[a-z][a-z0-9]*(\.[a-z0-9]+)+\.v[1-9][0-9]*$
-      description: A capability identifier such as `transaction.sign.v1`.
+      description: 'A capability identifier: a network family in the form `family.<family>.v1`, such as `family.evm.v1`.'
     HubSupportPolicyLine:
       type: object
       description: The support terms for one minor release line.
@@ -2380,7 +2380,7 @@ components:
     InvitationState:
       type: string
       description: |
-        Where this invitation stands for this signer: `pending` while it waits on this signer's managers; `accepted` once they accepted and before the version is final; `rejected` once this signer rejected it: its managers rejected it, or the signer rejected it on its own because no manager decided before the deadline or because the party that manages the vault's composition cancelled the change; `expired` when the deadline passed without a decision of this signer; `final` once this signer verified the acceptances of every participant of the version; `withdrawn` once the version can no longer become this signer's version (a participant rejected it, another version replacing the same previous version became final, or this signer revoked its acceptance). New values may be added; show an unrecognized value as unknown.
+        Where this invitation stands for this signer: `pending` while it waits on this signer's managers; `accepted` once they accepted and before the version is final; `rejected` once this signer rejected it: its managers rejected it, or the signer rejected it on its own, either because the deadline of a later version passed with no manager decision or because the party that manages the vault's composition cancelled the change; `expired` when the deadline passed and this signer recorded neither a decision nor a rejection of its own: always for a first version, which the signer never rejects on its own, and for a later version until the signer's own rejection is stored or when the signer cannot store one; `final` once this signer verified the acceptances of every participant of the version; `withdrawn` once the version can no longer become this signer's version (a participant rejected it, another version replacing the same previous version became final, or this signer revoked its acceptance). New values may be added; show an unrecognized value as unknown.
     VaultParticipant:
       type: object
       description: One co-participant of a vault as its manifest names it.
@@ -2415,8 +2415,9 @@ components:
       properties:
         seat:
           type: string
+          pattern: ^urn:vks:seat:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
           description: |
-            The seat's name: `urn:vks:seat:` followed by a UUID, or `urn:vks:signer:` followed by the signer id of the participant a first version gave it to.
+            The seat's name: `urn:vks:seat:` followed by a non-nil UUID in canonical lowercase form, and nothing else.
         required:
           type: boolean
           description: Whether the access rule names this seat as mandatory.
@@ -2499,7 +2500,7 @@ components:
         - seats
         - removed_participants
         - warnings
-        - accounts_losing_signing_count
+        - accounts_at_risk_count
         - accounts_at_risk_hash
         - access_rule
         - received_at
@@ -2537,7 +2538,7 @@ components:
             $ref: '#/components/schemas/InvitationSeat'
         removed_participants:
           type: array
-          maxItems: 5
+          maxItems: 4
           description: |
             Signer ids of the participants of the previous version that this version removes. Empty for kind `vault`.
           items:
@@ -2547,25 +2548,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/InvitationWarning'
-        accounts_losing_signing_count:
+        accounts_at_risk_count:
           type: integer
           format: int64
           minimum: 0
           maximum: 1000000
           description: |
-            How many of this vault's accounts would lose signing once this version is in force: the holders that keep their seats would no longer satisfy the access rule of the account's own version. This signer computes it from the vault versions and accounts it holds. 0 for kind `vault`.
-        accounts_losing_signing:
+            How many of this vault's accounts could not be brought to this version: the holders that keep their seats would not satisfy the access rule of the account's own version. Such an account keeps signing only with the signers of its own version, the removed ones included, while they run; no later version changes that. This signer computes it from the vault versions and accounts it holds. 0 for kind `vault`.
+        accounts_at_risk:
           type: array
           maxItems: 1000000
           description: |
-            Ids of the accounts counted by `accounts_losing_signing_count`. Present when one invitation is returned: by `GET /invitations/{invitation_id}` and by the accept, reject and revoke actions. Absent from the items of `GET /invitations`, which carry only the count. Empty for kind `vault`. At the bound of one million ids a single invitation is about 40 MB.
+            Ids of the accounts counted by `accounts_at_risk_count`: accounts that could not be brought to this version and keep signing only with the signers of their own version, the removed ones included, while they run. Present when one invitation is returned: by `GET /invitations/{invitation_id}` and by the accept, reject and revoke actions. Absent from the items of `GET /invitations`, which carry only the count. Empty for kind `vault`. At the bound of one million ids a single invitation is about 40 MB.
           items:
             type: string
             format: uuid
         accounts_at_risk_hash:
           $ref: '#/components/schemas/Hash'
           description: |
-            The hash of the whole list of accounts that would lose signing, the accounts of `accounts_losing_signing`. It is `sha256:` and the lowercase hexadecimal SHA-256 of the line `vks-accounts-at-risk-v1` followed by one line `<account id> signing` per account, where the id is lowercase with hyphens, ascending by id, and every line ends with `\n`. Vectors: the empty list gives `sha256:600e751dd64f1f3fb86ae9bd0d54e3a6a1762af31d15567898830b4adbe60b4b`; the entries `0190a0b1-0000-7000-8000-000000000001 signing`, `0190a0b1-0000-7000-8000-000000000002 signing` and `0190a0b1-0000-7000-8000-000000000003 signing`, in that order, give `sha256:6cb8583a8debda754543a6dbadda120dbdbe78b2de5f997821595384f5af61c2`; the same three in the order 2, 1, 3, which is wrong, would give `sha256:8e60c88c465a6ba1f1713d3f494ddea90c543ae6e2bb2e9710703177f425be0b`. This signer computes the list from the vault versions and accounts it holds. It is never shorter than the truth for the accounts this signer knows and can be longer than another participant's list. Accepting a later version confirms this hash, so read the invitation itself before accepting it; when the list changed, the acceptance is refused and repeats with the new hash.
+            The hash of the whole list of accounts at risk, the accounts of `accounts_at_risk`: accounts that could not be brought to this version and keep signing only with the signers of their own version, the removed ones included, while they run. It is `sha256:` and the lowercase hexadecimal SHA-256 of the line `vks-accounts-at-risk-v1` followed by one line `<account id> signing` per account, where the id is lowercase with hyphens, ascending by id, and every line ends with `\n`. Vectors: the empty list gives `sha256:600e751dd64f1f3fb86ae9bd0d54e3a6a1762af31d15567898830b4adbe60b4b`; the entries `0190a0b1-0000-7000-8000-000000000001 signing`, `0190a0b1-0000-7000-8000-000000000002 signing` and `0190a0b1-0000-7000-8000-000000000003 signing`, in that order, give `sha256:6cb8583a8debda754543a6dbadda120dbdbe78b2de5f997821595384f5af61c2`; the same three in the order 2, 1, 3, which is wrong, would give `sha256:8e60c88c465a6ba1f1713d3f494ddea90c543ae6e2bb2e9710703177f425be0b`. This signer computes the list from the vault versions and accounts it holds. It is never shorter than the truth for the accounts this signer knows and can be longer than another participant's list. Accepting a later version confirms this hash, so read the invitation itself before accepting it; when the list changed, the acceptance is refused and repeats with the new hash.
         access_rule:
           $ref: '#/components/schemas/AccessRule'
         received_at:
@@ -2627,7 +2628,7 @@ components:
     ListInvitationsResponse:
       type: object
       description: |
-        One page of invitations of both kinds, in every state the filter admits. Items carry `accounts_losing_signing_count` and `accounts_at_risk_hash` without the `accounts_losing_signing` ids.
+        One page of invitations of both kinds, in every state the filter admits. Items carry `accounts_at_risk_count` and `accounts_at_risk_hash` without the `accounts_at_risk` ids.
       required:
         - items
         - pager
@@ -2669,7 +2670,7 @@ components:
         accounts_at_risk_hash:
           $ref: '#/components/schemas/Hash'
           description: |
-            The invitation's `accounts_at_risk_hash`: the managers confirm that the accounts of `accounts_losing_signing` lose signing once this version is in force. When nothing is at risk it is the hash of the empty list. It must equal the hash this signer computes when the acceptance is committed; a different hash is refused with `invitation.accounts_unconfirmed`, and the managers read the invitation again and repeat the acceptance with its new hash.
+            The invitation's `accounts_at_risk_hash`: the managers confirm that the accounts of `accounts_at_risk` could not be brought to this version and keep signing only with the signers of their own version, the removed ones included, while they run. When nothing is at risk it is the hash of the empty list. It must equal the hash this signer computes when the acceptance is committed; a different hash is refused with `invitation.accounts_unconfirmed`, and the managers read the invitation again and repeat the acceptance with its new hash.
     RevokeInvitationRequest:
       type: object
       additionalProperties: false

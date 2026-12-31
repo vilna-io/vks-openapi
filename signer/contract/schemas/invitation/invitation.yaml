@@ -19,7 +19,7 @@ components:
         - seats
         - removed_participants
         - warnings
-        - accounts_losing_signing_count
+        - accounts_at_risk_count
         - accounts_at_risk_hash
         - access_rule
         - received_at
@@ -59,7 +59,7 @@ components:
             $ref: "./invitation_seat.yaml#/components/schemas/InvitationSeat"
         removed_participants:
           type: array
-          maxItems: 5
+          maxItems: 4
           description: >
             Signer ids of the participants of the previous version that this version removes.
             Empty for kind `vault`.
@@ -70,21 +70,24 @@ components:
           type: array
           items:
             $ref: "./invitation_warning.yaml#/components/schemas/InvitationWarning"
-        accounts_losing_signing_count:
+        accounts_at_risk_count:
           type: integer
           format: int64
           minimum: 0
           maximum: 1000000
           description: >
-            How many of this vault's accounts would lose signing once this version is in force:
-            the holders that keep their seats would no longer satisfy the access rule of the
-            account's own version. This signer computes it from the vault versions and accounts
-            it holds. 0 for kind `vault`.
-        accounts_losing_signing:
+            How many of this vault's accounts could not be brought to this version: the holders
+            that keep their seats would not satisfy the access rule of the account's own version.
+            Such an account keeps signing only with the signers of its own version, the removed
+            ones included, while they run; no later version changes that. This signer computes
+            it from the vault versions and accounts it holds. 0 for kind `vault`.
+        accounts_at_risk:
           type: array
           maxItems: 1000000
           description: >
-            Ids of the accounts counted by `accounts_losing_signing_count`. Present when one
+            Ids of the accounts counted by `accounts_at_risk_count`: accounts that could not be
+            brought to this version and keep signing only with the signers of their own version,
+            the removed ones included, while they run. Present when one
             invitation is returned: by `GET /invitations/{invitation_id}` and by the accept,
             reject and revoke actions. Absent from the items of `GET /invitations`, which carry
             only the count. Empty for kind `vault`. At the bound of one million ids a single
@@ -95,8 +98,9 @@ components:
         accounts_at_risk_hash:
           $ref: "../common/hash.yaml#/components/schemas/Hash"
           description: >
-            The hash of the whole list of accounts that would lose signing, the accounts of
-            `accounts_losing_signing`. It is `sha256:` and the lowercase hexadecimal SHA-256
+            The hash of the whole list of accounts at risk, the accounts of `accounts_at_risk`:
+            accounts that could not be brought to this version and keep signing only with the
+            signers of their own version, the removed ones included, while they run. It is `sha256:` and the lowercase hexadecimal SHA-256
             of the line `vks-accounts-at-risk-v1` followed by one line `<account id> signing`
             per account, where the id is lowercase with hyphens, ascending by id, and every
             line ends with `\n`. Vectors: the empty list gives

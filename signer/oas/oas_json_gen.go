@@ -10492,14 +10492,14 @@ func (s *Invitation) encodeFields(e *jx.Encoder) {
 		e.ArrEnd()
 	}
 	{
-		e.FieldStart("accounts_losing_signing_count")
-		e.Int64(s.AccountsLosingSigningCount)
+		e.FieldStart("accounts_at_risk_count")
+		e.Int64(s.AccountsAtRiskCount)
 	}
 	{
-		if s.AccountsLosingSigning != nil {
-			e.FieldStart("accounts_losing_signing")
+		if s.AccountsAtRisk != nil {
+			e.FieldStart("accounts_at_risk")
 			e.ArrStart()
-			for _, elem := range s.AccountsLosingSigning {
+			for _, elem := range s.AccountsAtRisk {
 				json.EncodeUUID(e, elem)
 			}
 			e.ArrEnd()
@@ -10564,8 +10564,8 @@ var jsonFieldsNameOfInvitation = [21]string{
 	7:  "seats",
 	8:  "removed_participants",
 	9:  "warnings",
-	10: "accounts_losing_signing_count",
-	11: "accounts_losing_signing",
+	10: "accounts_at_risk_count",
+	11: "accounts_at_risk",
 	12: "accounts_at_risk_hash",
 	13: "access_rule",
 	14: "received_at",
@@ -10720,21 +10720,21 @@ func (s *Invitation) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"warnings\"")
 			}
-		case "accounts_losing_signing_count":
+		case "accounts_at_risk_count":
 			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				v, err := d.Int64()
-				s.AccountsLosingSigningCount = int64(v)
+				s.AccountsAtRiskCount = int64(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"accounts_losing_signing_count\"")
+				return errors.Wrap(err, "decode field \"accounts_at_risk_count\"")
 			}
-		case "accounts_losing_signing":
+		case "accounts_at_risk":
 			if err := func() error {
-				s.AccountsLosingSigning = make([]uuid.UUID, 0)
+				s.AccountsAtRisk = make([]uuid.UUID, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
 					var elem uuid.UUID
 					v, err := json.DecodeUUID(d)
@@ -10742,14 +10742,14 @@ func (s *Invitation) Decode(d *jx.Decoder) error {
 					if err != nil {
 						return err
 					}
-					s.AccountsLosingSigning = append(s.AccountsLosingSigning, elem)
+					s.AccountsAtRisk = append(s.AccountsAtRisk, elem)
 					return nil
 				}); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"accounts_losing_signing\"")
+				return errors.Wrap(err, "decode field \"accounts_at_risk\"")
 			}
 		case "accounts_at_risk_hash":
 			requiredBitSet[1] |= 1 << 4

@@ -75,10 +75,11 @@ type AcceptInvitationRequest struct {
 	// A list that differs from the removed set is refused with `invitation.marks_missing`.
 	RemovedParticipantsConfirmed []uuid.UUID `json:"removed_participants_confirmed"`
 	// The invitation's `accounts_at_risk_hash`: the managers confirm that the accounts of
-	// `accounts_losing_signing` lose signing once this version is in force. When nothing is at risk it is
-	// the hash of the empty list. It must equal the hash this signer computes when the acceptance is
-	// committed; a different hash is refused with `invitation.accounts_unconfirmed`, and the managers read
-	// the invitation again and repeat the acceptance with its new hash.
+	// `accounts_at_risk` could not be brought to this version and keep signing only with the signers of
+	// their own version, the removed ones included, while they run. When nothing is at risk it is the hash
+	// of the empty list. It must equal the hash this signer computes when the acceptance is committed; a
+	// different hash is refused with `invitation.accounts_unconfirmed`, and the managers read the
+	// invitation again and repeat the acceptance with its new hash.
 	AccountsAtRiskHash OptHash `json:"accounts_at_risk_hash"`
 }
 
@@ -4738,20 +4739,25 @@ type Invitation struct {
 	// `vault`.
 	RemovedParticipants []uuid.UUID         `json:"removed_participants"`
 	Warnings            []InvitationWarning `json:"warnings"`
-	// How many of this vault's accounts would lose signing once this version is in force: the holders that
-	// keep their seats would no longer satisfy the access rule of the account's own version. This signer
-	// computes it from the vault versions and accounts it holds. 0 for kind `vault`.
-	AccountsLosingSigningCount int64 `json:"accounts_losing_signing_count"`
-	// Ids of the accounts counted by `accounts_losing_signing_count`. Present when one invitation is
-	// returned: by `GET /invitations/{invitation_id}` and by the accept, reject and revoke actions. Absent
-	// from the items of `GET /invitations`, which carry only the count. Empty for kind `vault`. At the
-	// bound of one million ids a single invitation is about 40 MB.
-	AccountsLosingSigning []uuid.UUID `json:"accounts_losing_signing"`
-	// The hash of the whole list of accounts that would lose signing, the accounts of
-	// `accounts_losing_signing`. It is `sha256:` and the lowercase hexadecimal SHA-256 of the line
-	// `vks-accounts-at-risk-v1` followed by one line `<account id> signing` per account, where the id is
-	// lowercase with hyphens, ascending by id, and every line ends with `\n`. Vectors: the empty list
-	// gives `sha256:600e751dd64f1f3fb86ae9bd0d54e3a6a1762af31d15567898830b4adbe60b4b`; the entries
+	// How many of this vault's accounts could not be brought to this version: the holders that keep their
+	// seats would not satisfy the access rule of the account's own version. Such an account keeps signing
+	// only with the signers of its own version, the removed ones included, while they run; no later
+	// version changes that. This signer computes it from the vault versions and accounts it holds. 0 for
+	// kind `vault`.
+	AccountsAtRiskCount int64 `json:"accounts_at_risk_count"`
+	// Ids of the accounts counted by `accounts_at_risk_count`: accounts that could not be brought to this
+	// version and keep signing only with the signers of their own version, the removed ones included,
+	// while they run. Present when one invitation is returned: by `GET /invitations/{invitation_id}` and
+	// by the accept, reject and revoke actions. Absent from the items of `GET /invitations`, which carry
+	// only the count. Empty for kind `vault`. At the bound of one million ids a single invitation is about
+	// 40 MB.
+	AccountsAtRisk []uuid.UUID `json:"accounts_at_risk"`
+	// The hash of the whole list of accounts at risk, the accounts of `accounts_at_risk`: accounts that
+	// could not be brought to this version and keep signing only with the signers of their own version,
+	// the removed ones included, while they run. It is `sha256:` and the lowercase hexadecimal SHA-256 of
+	// the line `vks-accounts-at-risk-v1` followed by one line `<account id> signing` per account, where
+	// the id is lowercase with hyphens, ascending by id, and every line ends with `\n`. Vectors: the empty
+	// list gives `sha256:600e751dd64f1f3fb86ae9bd0d54e3a6a1762af31d15567898830b4adbe60b4b`; the entries
 	// `0190a0b1-0000-7000-8000-000000000001 signing`, `0190a0b1-0000-7000-8000-000000000002 signing` and
 	// `0190a0b1-0000-7000-8000-000000000003 signing`, in that order, give
 	// `sha256:6cb8583a8debda754543a6dbadda120dbdbe78b2de5f997821595384f5af61c2`; the same three in the
@@ -4830,14 +4836,14 @@ func (s *Invitation) GetWarnings() []InvitationWarning {
 	return s.Warnings
 }
 
-// GetAccountsLosingSigningCount returns the value of AccountsLosingSigningCount.
-func (s *Invitation) GetAccountsLosingSigningCount() int64 {
-	return s.AccountsLosingSigningCount
+// GetAccountsAtRiskCount returns the value of AccountsAtRiskCount.
+func (s *Invitation) GetAccountsAtRiskCount() int64 {
+	return s.AccountsAtRiskCount
 }
 
-// GetAccountsLosingSigning returns the value of AccountsLosingSigning.
-func (s *Invitation) GetAccountsLosingSigning() []uuid.UUID {
-	return s.AccountsLosingSigning
+// GetAccountsAtRisk returns the value of AccountsAtRisk.
+func (s *Invitation) GetAccountsAtRisk() []uuid.UUID {
+	return s.AccountsAtRisk
 }
 
 // GetAccountsAtRiskHash returns the value of AccountsAtRiskHash.
@@ -4935,14 +4941,14 @@ func (s *Invitation) SetWarnings(val []InvitationWarning) {
 	s.Warnings = val
 }
 
-// SetAccountsLosingSigningCount sets the value of AccountsLosingSigningCount.
-func (s *Invitation) SetAccountsLosingSigningCount(val int64) {
-	s.AccountsLosingSigningCount = val
+// SetAccountsAtRiskCount sets the value of AccountsAtRiskCount.
+func (s *Invitation) SetAccountsAtRiskCount(val int64) {
+	s.AccountsAtRiskCount = val
 }
 
-// SetAccountsLosingSigning sets the value of AccountsLosingSigning.
-func (s *Invitation) SetAccountsLosingSigning(val []uuid.UUID) {
-	s.AccountsLosingSigning = val
+// SetAccountsAtRisk sets the value of AccountsAtRisk.
+func (s *Invitation) SetAccountsAtRisk(val []uuid.UUID) {
+	s.AccountsAtRisk = val
 }
 
 // SetAccountsAtRiskHash sets the value of AccountsAtRiskHash.
@@ -5014,8 +5020,8 @@ func (*InvitationResponse) revokeInvitationRes() {}
 // key is bound to; it outlives the signer holding it.
 // Ref: #/components/schemas/InvitationSeat
 type InvitationSeat struct {
-	// The seat's name: `urn:vks:seat:` followed by a UUID, or `urn:vks:signer:` followed by the signer id
-	// of the participant a first version gave it to.
+	// The seat's name: `urn:vks:seat:` followed by a non-nil UUID in canonical lowercase form, and nothing
+	// else.
 	Seat string `json:"seat"`
 	// Whether the access rule names this seat as mandatory.
 	Required bool `json:"required"`
@@ -5316,8 +5322,7 @@ func (s *ListAuditEventsResponse) SetPager(val Pager) {
 func (*ListAuditEventsResponse) listAuditEventsRes() {}
 
 // One page of invitations of both kinds, in every state the filter admits. Items carry
-// `accounts_losing_signing_count` and `accounts_at_risk_hash` without the `accounts_losing_signing`
-// ids.
+// `accounts_at_risk_count` and `accounts_at_risk_hash` without the `accounts_at_risk` ids.
 // Ref: #/components/schemas/ListInvitationsResponse
 type ListInvitationsResponse struct {
 	Items []Invitation `json:"items"`
