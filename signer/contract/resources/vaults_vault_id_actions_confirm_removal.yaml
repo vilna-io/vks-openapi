@@ -4,7 +4,7 @@ post:
   description: >
     Record that this signer leaves the vault with the version whose hash the owner enters,
     after confirming it with the administrators of the other participants. The hash must
-    be one of the vault's `removal_offers`, replace this signer's current version and not
+    be one of the vault's `removal_offers`, replace the version this vault shows in `vault_hash` and not
     be withdrawn, and this signer must hold no live acceptance or removal record for
     another version replacing the same previous version.
     The confirmation commits this signer: the owner cannot withdraw it, and it lapses only

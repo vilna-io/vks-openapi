@@ -13,6 +13,6 @@ components:
         Known values: `invited`, the hub's invitation arrived and waits on this
         manager's decision; `accepted`, this signer accepted the vault's first version,
         or joined the vault through a later version that is now in force, and
-        `membership` tells whether it still takes part; `rejected`, this signer
+        `membership` tells whether it holds a seat in the latest final version; `rejected`, this signer
         rejected the vault manifest; `expired`, the acceptance window closed before a
         decision landed. New values may be added; show an unrecognized value as unknown.

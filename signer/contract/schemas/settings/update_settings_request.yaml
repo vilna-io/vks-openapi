@@ -18,4 +18,10 @@ components:
           format: int64
           minimum: 1
           maximum: 1000000
-          description: The most accounts this signer is willing to hold shares for across all vaults.
+          description: >
+            The most accounts this signer holds shares for across all vaults,
+            `provisioning` accounts included. Creating an account, or bringing an
+            account to a later vault version in which this signer is a new holder,
+            is refused while the signer already counts this many; the account waits
+            and continues on its own once the limit is raised. The bound is the
+            managers' own brake, not a protocol constant.

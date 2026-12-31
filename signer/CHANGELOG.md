@@ -4,7 +4,7 @@
 
 - `/sessions`: create a session with a login and password, continue it with a TOTP code or an activation, and read or end the current session. Failed logins are indistinguishable from each other.
 - `/me`: set up, confirm and disable TOTP, and change the password of the signed-in user.
-- `/users` and `/auth-settings`: the owner lists, creates and reads users, resets their access and deletes them and reads and updates the authentication settings.
+- `/users` and `/auth-settings`: the owner lists, creates and reads users, resets their access and deletes them. The owner also reads and updates the authentication settings.
 - `/status`: the signer's readiness, identity fingerprints and Hub pairing state.
 - `/hub-support`: the release and capabilities this signer announced, the Hub's support state for it and the latest verified support policy; `state` is an open string.
 - `/settings`: the display name this signer announces to a Hub and `max_accounts`, from 1 to 1 000 000, the most accounts this signer holds shares for across all vaults, `provisioning` accounts included; creating an account, or bringing an account to a later vault version in which this signer is a new holder, is refused while the signer already counts this many. `/settings/rpc-sources` lists, replaces and deletes local RPC sources by `chain_gid` and never returns an endpoint or headers.

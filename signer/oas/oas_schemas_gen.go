@@ -11203,7 +11203,10 @@ func (s *UpdateAuthSettingsRequest) SetTotpPolicy(val TOTPPolicy) {
 type UpdateSettingsRequest struct {
 	// The display name this signer announces to a Hub.
 	Name OptString `json:"name"`
-	// The most accounts this signer is willing to hold shares for across all vaults.
+	// The most accounts this signer holds shares for across all vaults, `provisioning` accounts included.
+	// Creating an account, or bringing an account to a later vault version in which this signer is a new
+	// holder, is refused while the signer already counts this many; the account waits and continues on its
+	// own once the limit is raised. The bound is the managers' own brake, not a protocol constant.
 	MaxAccounts OptInt64 `json:"max_accounts"`
 }
 
