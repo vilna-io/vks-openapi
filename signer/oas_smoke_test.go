@@ -705,8 +705,8 @@ func TestRequestBodyOperationAllowlist(t *testing.T) {
 	if minimum, ok := settingsMaxAccounts["minimum"].(int); !ok || minimum != 1 {
 		t.Fatalf("UpdateSettingsRequest max_accounts minimum = %#v; want 1", settingsMaxAccounts["minimum"])
 	}
-	if maximum, ok := settingsMaxAccounts["maximum"].(int); !ok || maximum != 100000 {
-		t.Fatalf("UpdateSettingsRequest max_accounts maximum = %#v; want 100000", settingsMaxAccounts["maximum"])
+	if maximum, ok := settingsMaxAccounts["maximum"].(int); !ok || maximum != 1000000 {
+		t.Fatalf("UpdateSettingsRequest max_accounts maximum = %#v; want 1000000", settingsMaxAccounts["maximum"])
 	}
 
 	settingsItem := schemaComponent(t, "contract/schemas/settings/settings.yaml", "Settings")
@@ -734,8 +734,8 @@ func TestRequestBodyOperationAllowlist(t *testing.T) {
 	if minimum, ok := itemMaxAccounts["minimum"].(int); !ok || minimum != 1 {
 		t.Fatalf("Settings max_accounts minimum = %#v; want 1", itemMaxAccounts["minimum"])
 	}
-	if maximum, ok := itemMaxAccounts["maximum"].(int); !ok || maximum != 100000 {
-		t.Fatalf("Settings max_accounts maximum = %#v; want 100000", itemMaxAccounts["maximum"])
+	if maximum, ok := itemMaxAccounts["maximum"].(int); !ok || maximum != 1000000 {
+		t.Fatalf("Settings max_accounts maximum = %#v; want 1000000", itemMaxAccounts["maximum"])
 	}
 }
 

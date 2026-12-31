@@ -49,13 +49,13 @@ func TestGeneratedTransactionHashIsNonEmptyAndChainSpecific(t *testing.T) {
 
 func TestGeneratedSettingsMaxAccountsBoundsAreEnforced(t *testing.T) {
 	now := time.Unix(1_800_000_000, 0).UTC()
-	for _, maxAccounts := range []int64{1, 2, 100000} {
+	for _, maxAccounts := range []int64{1, 2, 1000000} {
 		settings := &oas.Settings{Name: oas.NewOptString("owner"), MaxAccounts: maxAccounts, UpdatedAt: now}
 		if err := settings.Validate(); err != nil {
 			t.Errorf("generated Settings rejected max_accounts %d: %v", maxAccounts, err)
 		}
 	}
-	for _, maxAccounts := range []int64{0, -1, 100001} {
+	for _, maxAccounts := range []int64{0, -1, 1000001} {
 		settings := &oas.Settings{Name: oas.NewOptString("owner"), MaxAccounts: maxAccounts, UpdatedAt: now}
 		if err := settings.Validate(); err == nil {
 			t.Errorf("generated Settings accepted max_accounts %d", maxAccounts)
@@ -641,6 +641,30 @@ func TestSequenceIsBounded(t *testing.T) {
 	offer.Sequence = 63
 	if err := offer.Validate(); err != nil {
 		t.Fatalf("removal offer refused sequence 63: %v", err)
+	}
+}
+
+func TestInvitationListsAreBounded(t *testing.T) {
+	participants := func(n int) []any {
+		ids := make([]any, n)
+		for i := range ids {
+			ids[i] = uuid.NewString()
+		}
+		return ids
+	}
+	for _, tc := range []struct {
+		name   string
+		mutate func(map[string]any)
+		valid  bool
+	}{
+		{"five removed participants", func(fields map[string]any) { fields["removed_participants"] = participants(5) }, true},
+		{"six removed participants", func(fields map[string]any) { fields["removed_participants"] = participants(6) }, false},
+		{"a million accounts losing signing", func(fields map[string]any) { fields["accounts_losing_signing_count"] = 1000000 }, true},
+		{"over a million accounts losing signing", func(fields map[string]any) { fields["accounts_losing_signing_count"] = 1000001 }, false},
+	} {
+		if _, err := decodeInvitation(t, tc.mutate); (err == nil) != tc.valid {
+			t.Errorf("%s: err %v", tc.name, err)
+		}
 	}
 }
 

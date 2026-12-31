@@ -59,6 +59,7 @@ components:
             $ref: "./invitation_seat.yaml#/components/schemas/InvitationSeat"
         removed_participants:
           type: array
+          maxItems: 5
           description: >
             Signer ids of the participants of the previous version that this version removes.
             Empty for kind `vault`.
@@ -73,7 +74,7 @@ components:
           type: integer
           format: int64
           minimum: 0
-          maximum: 100000
+          maximum: 1000000
           description: >
             How many of this vault's accounts would lose signing once this version is in force:
             the holders that keep their seats would no longer satisfy the access rule of the
@@ -81,11 +82,13 @@ components:
             it holds. 0 for kind `vault`.
         accounts_losing_signing:
           type: array
+          maxItems: 1000000
           description: >
             Ids of the accounts counted by `accounts_losing_signing_count`. Present when one
             invitation is returned: by `GET /invitations/{invitation_id}` and by the accept,
             reject and revoke actions. Absent from the items of `GET /invitations`, which carry
-            only the count. Empty for kind `vault`.
+            only the count. Empty for kind `vault`. At the bound of one million ids a single
+            invitation is about 40 MB.
           items:
             type: string
             format: uuid

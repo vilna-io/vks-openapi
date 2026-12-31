@@ -165,7 +165,11 @@ func (s *AccessRule) SetThresholdK(val int64) {
 }
 
 // One account of an accepted vault, exposing its address format, chain family, MPC suite, key epoch
-// and signer-local state. This resource does not provide network-specific account parameters.
+// and signer-local state. This resource does not provide network-specific account parameters. An
+// account this signer is becoming a holder of is listed as `provisioning` from the moment the signer
+// admits the session that brings it in until it switches to its share, and counts toward
+// `max_accounts` exactly as a `provisioning` account of a key generation does. An account of a vault
+// that removed this signer stays `active` while the signer holds its share.
 // Ref: #/components/schemas/Account
 type Account struct {
 	// The account's id, identical to the hub's `account_id`.
@@ -5039,7 +5043,8 @@ type Invitation struct {
 	AccountsLosingSigningCount int64 `json:"accounts_losing_signing_count"`
 	// Ids of the accounts counted by `accounts_losing_signing_count`. Present when one invitation is
 	// returned: by `GET /invitations/{invitation_id}` and by the accept, reject and revoke actions. Absent
-	// from the items of `GET /invitations`, which carry only the count. Empty for kind `vault`.
+	// from the items of `GET /invitations`, which carry only the count. Empty for kind `vault`. At the
+	// bound of one million ids a single invitation is about 40 MB.
 	AccountsLosingSigning []uuid.UUID `json:"accounts_losing_signing"`
 	// The hash of the whole list of accounts that would lose signing, the accounts of
 	// `accounts_losing_signing`. It is `sha256:` and the lowercase hexadecimal SHA-256 of the line
@@ -8591,9 +8596,10 @@ type Settings struct {
 	// `PUT /settings` carrying only `max_accounts` creates settings with no name, and while the name is
 	// absent pairing begin answers 422 `signer.name_required`.
 	Name OptString `json:"name"`
-	// The most accounts this signer is willing to hold shares for across all vaults. A vault invitation
-	// that would exceed it is refused before any ceremony begins; the bound is the manager's own brake,
-	// not a protocol constant.
+	// The most accounts this signer holds shares for across all vaults, `provisioning` accounts included.
+	// Creating an account, or bringing an account to a later vault version in which this signer is a new
+	// holder, is refused while the signer already counts this many; the account waits and continues on its
+	// own once the limit is raised. The bound is the managers' own brake, not a protocol constant.
 	MaxAccounts int64 `json:"max_accounts"`
 	// When the settings were last written.
 	UpdatedAt time.Time `json:"updated_at"`

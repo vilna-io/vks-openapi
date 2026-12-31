@@ -6,6 +6,12 @@ components:
         The signer-local lifecycle of an account of an accepted vault.
       enum: [provisioning, active, failed]
       x-enumDescriptions:
-        provisioning: The account's ceremonies have not converged on a certified key yet.
-        active: The signer holds its shares of a certified, address-bearing key.
+        provisioning: >
+          The account's ceremonies have not converged on a certified key yet. An account
+          this signer is becoming a holder of is `provisioning` from the moment the signer
+          admits the session that brings it in until it switches to its share; it counts
+          toward `max_accounts` exactly as a `provisioning` account of a key generation does.
+        active: >
+          The signer holds its shares of a certified, address-bearing key. An account of a
+          vault that removed this signer stays `active` while the signer holds its share.
         failed: Provisioning failed terminally; `failure_code` names why.

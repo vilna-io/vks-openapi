@@ -5,7 +5,12 @@ components:
       description: >
         One account of an accepted vault, exposing its address format, chain
         family, MPC suite, key epoch and signer-local state. This resource
-        does not provide network-specific account parameters.
+        does not provide network-specific account parameters. An account this
+        signer is becoming a holder of is listed as `provisioning` from the moment
+        the signer admits the session that brings it in until it switches to its
+        share, and counts toward `max_accounts` exactly as a `provisioning`
+        account of a key generation does. An account of a vault that removed this
+        signer stays `active` while the signer holds its share.
       required: [account_id, vault_id, address_format, chain_family, suite, key_epoch, state, created_at, updated_at]
       properties:
         account_id:

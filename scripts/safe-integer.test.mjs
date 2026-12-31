@@ -51,7 +51,7 @@ guarded("unbounded integer", () => expectRed("unbounded integer", "schemas/accou
   "      properties:\n        hostile_counter:\n          type: integer\n          format: int64\n"));
 // 2. a maximum silently drops (max_accounts: bounded -> unbounded)
 guarded("maximum dropped", () => expectRed("maximum dropped", "schemas/settings/settings.yaml",
-  "          maximum: 100000\n", ""));
+  "          maximum: 1000000\n", ""));
 // 3. the allowlist names a field the tree no longer carries (Pager.total goes)
 guarded("stale allowlist entry", () => expectRed("stale allowlist entry", "schemas/common/pager.yaml",
   "        total:\n          type: integer\n          format: int64\n          minimum: 0\n", ""));

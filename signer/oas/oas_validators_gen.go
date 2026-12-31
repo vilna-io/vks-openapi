@@ -4519,6 +4519,14 @@ func (s *Invitation) Validate() error {
 		if s.RemovedParticipants == nil {
 			return errors.New("nil is invalid value")
 		}
+		if err := (validate.Array{
+			MinLength:    0,
+			MinLengthSet: false,
+			MaxLength:    5,
+			MaxLengthSet: true,
+		}).ValidateLength(len(s.RemovedParticipants)); err != nil {
+			return errors.Wrap(err, "array")
+		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
@@ -4542,7 +4550,7 @@ func (s *Invitation) Validate() error {
 			MinSet:        true,
 			Min:           0,
 			MaxSet:        true,
-			Max:           100000,
+			Max:           1000000,
 			MinExclusive:  false,
 			MaxExclusive:  false,
 			MultipleOfSet: false,
@@ -4555,6 +4563,25 @@ func (s *Invitation) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "accounts_losing_signing_count",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.AccountsLosingSigning == nil {
+			return nil // optional
+		}
+		if err := (validate.Array{
+			MinLength:    0,
+			MinLengthSet: false,
+			MaxLength:    1000000,
+			MaxLengthSet: true,
+		}).ValidateLength(len(s.AccountsLosingSigning)); err != nil {
+			return errors.Wrap(err, "array")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "accounts_losing_signing",
 			Error: err,
 		})
 	}
@@ -5909,7 +5936,7 @@ func (s *Settings) Validate() error {
 			MinSet:        true,
 			Min:           1,
 			MaxSet:        true,
-			Max:           100000,
+			Max:           1000000,
 			MinExclusive:  false,
 			MaxExclusive:  false,
 			MultipleOfSet: false,
@@ -7983,7 +8010,7 @@ func (s *UpdateSettingsRequest) Validate() error {
 					MinSet:        true,
 					Min:           1,
 					MaxSet:        true,
-					Max:           100000,
+					Max:           1000000,
 					MinExclusive:  false,
 					MaxExclusive:  false,
 					MultipleOfSet: false,

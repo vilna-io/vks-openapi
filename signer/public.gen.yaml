@@ -2102,9 +2102,9 @@ components:
           type: integer
           format: int64
           minimum: 1
-          maximum: 100000
+          maximum: 1000000
           description: |
-            The most accounts this signer is willing to hold shares for across all vaults. A vault invitation that would exceed it is refused before any ceremony begins; the bound is the manager's own brake, not a protocol constant.
+            The most accounts this signer holds shares for across all vaults, `provisioning` accounts included. Creating an account, or bringing an account to a later vault version in which this signer is a new holder, is refused while the signer already counts this many; the account waits and continues on its own once the limit is raised. The bound is the managers' own brake, not a protocol constant.
         updated_at:
           type: string
           format: date-time
@@ -2157,7 +2157,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          maximum: 100000
+          maximum: 1000000
           description: The most accounts this signer is willing to hold shares for across all vaults.
     RPCSource:
       type: object
@@ -2534,6 +2534,7 @@ components:
             $ref: '#/components/schemas/InvitationSeat'
         removed_participants:
           type: array
+          maxItems: 5
           description: |
             Signer ids of the participants of the previous version that this version removes. Empty for kind `vault`.
           items:
@@ -2547,13 +2548,14 @@ components:
           type: integer
           format: int64
           minimum: 0
-          maximum: 100000
+          maximum: 1000000
           description: |
             How many of this vault's accounts would lose signing once this version is in force: the holders that keep their seats would no longer satisfy the access rule of the account's own version. This signer computes it from the vault versions and accounts it holds. 0 for kind `vault`.
         accounts_losing_signing:
           type: array
+          maxItems: 1000000
           description: |
-            Ids of the accounts counted by `accounts_losing_signing_count`. Present when one invitation is returned: by `GET /invitations/{invitation_id}` and by the accept, reject and revoke actions. Absent from the items of `GET /invitations`, which carry only the count. Empty for kind `vault`.
+            Ids of the accounts counted by `accounts_losing_signing_count`. Present when one invitation is returned: by `GET /invitations/{invitation_id}` and by the accept, reject and revoke actions. Absent from the items of `GET /invitations`, which carry only the count. Empty for kind `vault`. At the bound of one million ids a single invitation is about 40 MB.
           items:
             type: string
             format: uuid
@@ -2883,13 +2885,15 @@ components:
         - active
         - failed
       x-enumDescriptions:
-        provisioning: The account's ceremonies have not converged on a certified key yet.
-        active: The signer holds its shares of a certified, address-bearing key.
+        provisioning: |
+          The account's ceremonies have not converged on a certified key yet. An account this signer is becoming a holder of is `provisioning` from the moment the signer admits the session that brings it in until it switches to its share; it counts toward `max_accounts` exactly as a `provisioning` account of a key generation does.
+        active: |
+          The signer holds its shares of a certified, address-bearing key. An account of a vault that removed this signer stays `active` while the signer holds its share.
         failed: Provisioning failed terminally; `failure_code` names why.
     Account:
       type: object
       description: |
-        One account of an accepted vault, exposing its address format, chain family, MPC suite, key epoch and signer-local state. This resource does not provide network-specific account parameters.
+        One account of an accepted vault, exposing its address format, chain family, MPC suite, key epoch and signer-local state. This resource does not provide network-specific account parameters. An account this signer is becoming a holder of is listed as `provisioning` from the moment the signer admits the session that brings it in until it switches to its share, and counts toward `max_accounts` exactly as a `provisioning` account of a key generation does. An account of a vault that removed this signer stays `active` while the signer holds its share.
       required:
         - account_id
         - vault_id
