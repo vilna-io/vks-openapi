@@ -10,9 +10,9 @@ components:
         version shows `accepted` once that version is in force, without having
         decided on the first version. Everything after `accepted` is ceremony
         progress the accounts list and the vault's version fields carry instead.
-      enum: [invited, accepted, rejected, expired]
-      x-enumDescriptions:
-        invited: The hub's invitation arrived and waits on this manager's decision.
-        accepted: This signer accepted the vault's first version, or joined the vault through a later version that is now in force; `membership` tells whether it still takes part.
-        rejected: This signer rejected the vault manifest.
-        expired: The acceptance window closed before a decision landed.
+        Known values: `invited`, the hub's invitation arrived and waits on this
+        manager's decision; `accepted`, this signer accepted the vault's first version,
+        or joined the vault through a later version that is now in force, and
+        `membership` tells whether it still takes part; `rejected`, this signer
+        rejected the vault manifest; `expired`, the acceptance window closed before a
+        decision landed. New values may be added; show an unrecognized value as unknown.

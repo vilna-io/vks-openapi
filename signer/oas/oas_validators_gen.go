@@ -130,28 +130,6 @@ func (s *Account) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if err := s.AddressFormat.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "address_format",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ChainFamily.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "chain_family",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if err := (validate.String{
 			MinLength:     1,
 			MinLengthSet:  true,
@@ -192,17 +170,6 @@ func (s *Account) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "key_epoch",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.State.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "state",
 			Error: err,
 		})
 	}
@@ -358,19 +325,6 @@ func (s AccountSort) Validate() error {
 	}
 }
 
-func (s AccountState) Validate() error {
-	switch s {
-	case "provisioning":
-		return nil
-	case "active":
-		return nil
-	case "failed":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *ActivateCurrentSessionRequest) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -494,39 +448,6 @@ func (s *ActivationTOTP) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s AddressFormat) Validate() error {
-	switch s {
-	case "evm":
-		return nil
-	case "solana":
-		return nil
-	case "tron":
-		return nil
-	case "p2pkh":
-		return nil
-	case "p2sh":
-		return nil
-	case "p2wpkh":
-		return nil
-	case "p2wsh":
-		return nil
-	case "p2tr":
-		return nil
-	case "p2pkh-testnet":
-		return nil
-	case "p2sh-testnet":
-		return nil
-	case "p2wpkh-testnet":
-		return nil
-	case "p2wsh-testnet":
-		return nil
-	case "p2tr-testnet":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s AuditActor) Validate() error {
@@ -1651,21 +1572,6 @@ func (s Capability) Validate() error {
 		return errors.Wrap(err, "string")
 	}
 	return nil
-}
-
-func (s ChainFamily) Validate() error {
-	switch s {
-	case "evm":
-		return nil
-	case "bitcoin":
-		return nil
-	case "tron":
-		return nil
-	case "solana":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *ChangeMePasswordRequest) Validate() error {
@@ -8194,17 +8100,6 @@ func (s *Vault) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if err := s.State.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "state",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if err := s.VaultHash.Validate(); err != nil {
 			return err
 		}
@@ -8407,7 +8302,7 @@ func (s VaultSort) Validate() error {
 	}
 }
 
-func (s VaultState) Validate() error {
+func (s VaultStatesItem) Validate() error {
 	switch s {
 	case "invited":
 		return nil

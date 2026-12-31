@@ -204,3 +204,49 @@ func addFutureFields(value any) {
 		}
 	}
 }
+
+// Response vocabularies that grow decode an unknown value instead of
+// refusing the whole response.
+func TestGrowingResponseVocabulariesAcceptUnknownValues(t *testing.T) {
+	account := `{
+		"account_id": "019d0000-0000-7000-8000-0000000000c1",
+		"vault_id": "019d0000-0000-7000-8000-0000000000b1",
+		"address_format": "ton-v5r1",
+		"chain_family": "ton",
+		"suite": "cb-mpc/eddsa-mp-ac/v1",
+		"key_epoch": 0,
+		"state": "frozen",
+		"created_at": "2026-12-01T00:00:00Z",
+		"updated_at": "2026-12-01T00:00:00Z"
+	}`
+	var decodedAccount oas.Account
+	if err := json.Unmarshal([]byte(account), &decodedAccount); err != nil {
+		t.Fatalf("account with unknown values refused: %v", err)
+	}
+	if err := decodedAccount.Validate(); err != nil {
+		t.Fatalf("account with unknown values refused: %v", err)
+	}
+	if decodedAccount.State != "frozen" || decodedAccount.ChainFamily != "ton" || decodedAccount.AddressFormat != "ton-v5r1" {
+		t.Fatalf("unknown values changed: %+v", decodedAccount)
+	}
+
+	var vault map[string]any
+	if err := json.Unmarshal([]byte(vaultFixture), &vault); err != nil {
+		t.Fatal(err)
+	}
+	vault["state"] = "archived"
+	wire, err := json.Marshal(vault)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var decodedVault oas.Vault
+	if err := json.Unmarshal(wire, &decodedVault); err != nil {
+		t.Fatalf("vault with an unknown state refused: %v", err)
+	}
+	if err := decodedVault.Validate(); err != nil {
+		t.Fatalf("vault with an unknown state refused: %v", err)
+	}
+	if decodedVault.State != "archived" {
+		t.Fatalf("unknown vault state changed: %q", decodedVault.State)
+	}
+}

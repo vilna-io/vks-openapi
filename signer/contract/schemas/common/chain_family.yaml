@@ -2,5 +2,7 @@ components:
   schemas:
     ChainFamily:
       type: string
-      description: The blockchain family an account's address format belongs to.
-      enum: [evm, bitcoin, tron, solana]
+      description: >
+        The blockchain family an account's address format belongs to. Known values:
+        `evm`, `bitcoin`, `tron` and `solana`. New values may be added; show an
+        unrecognized value as unknown.

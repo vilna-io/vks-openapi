@@ -876,8 +876,8 @@ func TestManagerSchemasExposeBindingsButNotSecretsOrArtifactBytes(t *testing.T) 
 }
 
 // TestInvitationsAreTheirOwnResource pins the invitation shape: an invitation
-// names one vault version and has its own id, while the vault lifecycle keeps
-// its closed four states.
+// names one vault version and has its own id, while the vault filter keeps its
+// closed four states.
 func TestInvitationsAreTheirOwnResource(t *testing.T) {
 	parameter := parameterComponent(t, "contract/parameters/path/invitation_id.yaml", "InvitationId")
 	parameterSchema, ok := parameter["schema"].(map[string]any)
@@ -885,9 +885,9 @@ func TestInvitationsAreTheirOwnResource(t *testing.T) {
 		t.Fatalf("InvitationId schema = %#v; want string uuid", parameter["schema"])
 	}
 
-	vaultState := schemaComponent(t, "contract/schemas/vault/vault_state.yaml", "VaultState")
-	if got, want := stringSlice(t, vaultState["enum"]), []string{"invited", "accepted", "rejected", "expired"}; !reflect.DeepEqual(got, want) {
-		t.Fatalf("VaultState enum = %#v; want exactly %v in this order", got, want)
+	vaultStates := parameterComponent(t, "contract/parameters/query/vaults_filter.yaml", "vaultStates")["schema"].(map[string]any)["items"].(map[string]any)
+	if got, want := stringSlice(t, vaultStates["enum"]), []string{"invited", "accepted", "rejected", "expired"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("vault state filter enum = %#v; want exactly %v in this order", got, want)
 	}
 
 	for _, tc := range []struct{ path, name, property, ref string }{
@@ -917,6 +917,10 @@ func TestInvitationsAreTheirOwnResource(t *testing.T) {
 		"InvitationState":        schemaComponent(t, "contract/schemas/invitation/invitation_state.yaml", "InvitationState"),
 		"InvitationWarning.kind": warning["kind"].(map[string]any),
 		"Vault.membership":       vault["membership"].(map[string]any),
+		"VaultState":             schemaComponent(t, "contract/schemas/vault/vault_state.yaml", "VaultState"),
+		"AccountState":           schemaComponent(t, "contract/schemas/account/account_state.yaml", "AccountState"),
+		"ChainFamily":            schemaComponent(t, "contract/schemas/common/chain_family.yaml", "ChainFamily"),
+		"AddressFormat":          schemaComponent(t, "contract/schemas/common/address_format.yaml", "AddressFormat"),
 	} {
 		if _, closed := schema["enum"]; closed || schema["type"] != "string" {
 			t.Errorf("%s = %#v; want an open string", name, schema)
@@ -1713,7 +1717,7 @@ func TestCollectionStateFilterDeclarations(t *testing.T) {
 		max             int
 	}{
 		{"transactions_filter", "transactionStates", "transaction/transaction_state.yaml#/components/schemas/TransactionState", 8},
-		{"vaults_filter", "vaultStates", "vault/vault_state.yaml#/components/schemas/VaultState", 4},
+		{"vaults_filter", "vaultStates", "", 4},
 		{"invitations_filter", "invitationStates", "", 6},
 	} {
 		p := parameterComponent(t, "contract/parameters/query/"+tc.file+".yaml", tc.key)
@@ -1726,8 +1730,8 @@ func TestCollectionStateFilterDeclarations(t *testing.T) {
 		}
 		items := s["items"].(map[string]any)
 		if tc.enum == "" {
-			// The invitation state is an open string in responses, so the
-			// filter closes its own list to refuse unknown values.
+			// The state is an open string in responses, so the filter
+			// closes its own list to refuse unknown values.
 			if got := stringSlice(t, items["enum"]); len(got) != tc.max {
 				t.Fatalf("invalid state filter values: %#v", items)
 			}

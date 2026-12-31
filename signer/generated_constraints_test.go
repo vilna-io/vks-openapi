@@ -361,7 +361,7 @@ func TestGeneratedCollectionStateFilters(t *testing.T) {
 		}{
 			{"", 200}, {"state=" + tc.state, 200}, {strings.TrimSuffix(strings.Repeat("state="+tc.state+"&", tc.max), "&"), 200},
 			{strings.TrimSuffix(strings.Repeat("state="+tc.state+"&", tc.max+1), "&"), 400},
-			{"state=", 400}, {"state=unknown", 400}, {"state=" + tc.state + "&state=unknown", 400},
+			{"state=", 400}, {"state=unknown", 400}, {"state=archived", 400}, {"state=" + tc.state + "&state=unknown", 400},
 		} {
 			req := httptest.NewRequest("GET", tc.path+"?"+q.query, nil)
 			req.Header.Set("Authorization", "Bearer opaque")
@@ -396,7 +396,7 @@ func TestGeneratedCollectionStateFilters(t *testing.T) {
 	if !reflect.DeepEqual(h.transaction.State, transactions) || h.transaction.Limit.Value != 30 || h.transaction.Page.Value != 1 {
 		t.Fatalf("transaction query changed: %+v", h.transaction)
 	}
-	vaults := []oas.VaultState{oas.VaultStateInvited, oas.VaultStateAccepted}
+	vaults := []oas.VaultStatesItem{oas.VaultStatesItemInvited, oas.VaultStatesItemAccepted}
 	if _, err := client.ListVaults(context.Background(), oas.ListVaultsParams{State: vaults}); err != nil {
 		t.Fatal(err)
 	}
@@ -583,24 +583,6 @@ func TestInvitationKindStateAndDecisionAreOpenStrings(t *testing.T) {
 	}
 	if invitation.Kind != "future_kind" || string(invitation.State) != "future_state" || invitation.Decision.Value != "future_decision" || invitation.Warnings[0].Kind != "future_warning" {
 		t.Fatalf("open strings changed: %+v", invitation)
-	}
-}
-
-// The vault lifecycle stays closed: later-version progress appears in new
-// fields and in invitations, never as new vault states.
-func TestVaultStateEnumIsUnchanged(t *testing.T) {
-	for _, value := range []oas.VaultState{oas.VaultStateInvited, oas.VaultStateAccepted, oas.VaultStateRejected, oas.VaultStateExpired} {
-		if err := value.Validate(); err != nil {
-			t.Errorf("vault state %q refused: %v", value, err)
-		}
-	}
-	for _, value := range []oas.VaultState{"joining", "joined", "replaced", ""} {
-		if err := value.Validate(); err == nil {
-			t.Errorf("vault state %q accepted", value)
-		}
-	}
-	if got := oas.VaultStateExpired.AllValues(); len(got) != 4 {
-		t.Fatalf("vault states = %v, want four", got)
 	}
 }
 

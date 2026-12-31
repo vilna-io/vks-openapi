@@ -15,4 +15,5 @@ components:
         type: array
         maxItems: 4
         items:
-          $ref: "../../schemas/vault/vault_state.yaml#/components/schemas/VaultState"
+          type: string
+          enum: [invited, accepted, rejected, expired]

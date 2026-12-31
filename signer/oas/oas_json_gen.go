@@ -742,7 +742,9 @@ func (s *AccountResponse) UnmarshalJSON(data []byte) error {
 
 // Encode encodes AccountState as json.
 func (s AccountState) Encode(e *jx.Encoder) {
-	e.Str(string(s))
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
 }
 
 // Decode decodes AccountState from json.
@@ -750,22 +752,18 @@ func (s *AccountState) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode AccountState to nil")
 	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
 	}
-	// Try to use constant string.
-	switch AccountState(v) {
-	case AccountStateProvisioning:
-		*s = AccountStateProvisioning
-	case AccountStateActive:
-		*s = AccountStateActive
-	case AccountStateFailed:
-		*s = AccountStateFailed
-	default:
-		*s = AccountState(v)
-	}
-
+	*s = AccountState(unwrapped)
 	return nil
 }
 
@@ -1204,7 +1202,9 @@ func (s *ActivationTOTP) UnmarshalJSON(data []byte) error {
 
 // Encode encodes AddressFormat as json.
 func (s AddressFormat) Encode(e *jx.Encoder) {
-	e.Str(string(s))
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
 }
 
 // Decode decodes AddressFormat from json.
@@ -1212,42 +1212,18 @@ func (s *AddressFormat) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode AddressFormat to nil")
 	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
 	}
-	// Try to use constant string.
-	switch AddressFormat(v) {
-	case AddressFormatEvm:
-		*s = AddressFormatEvm
-	case AddressFormatSolana:
-		*s = AddressFormatSolana
-	case AddressFormatTron:
-		*s = AddressFormatTron
-	case AddressFormatP2pkh:
-		*s = AddressFormatP2pkh
-	case AddressFormatP2sh:
-		*s = AddressFormatP2sh
-	case AddressFormatP2wpkh:
-		*s = AddressFormatP2wpkh
-	case AddressFormatP2wsh:
-		*s = AddressFormatP2wsh
-	case AddressFormatP2tr:
-		*s = AddressFormatP2tr
-	case AddressFormatP2pkhTestnet:
-		*s = AddressFormatP2pkhTestnet
-	case AddressFormatP2shTestnet:
-		*s = AddressFormatP2shTestnet
-	case AddressFormatP2wpkhTestnet:
-		*s = AddressFormatP2wpkhTestnet
-	case AddressFormatP2wshTestnet:
-		*s = AddressFormatP2wshTestnet
-	case AddressFormatP2trTestnet:
-		*s = AddressFormatP2trTestnet
-	default:
-		*s = AddressFormat(v)
-	}
-
+	*s = AddressFormat(unwrapped)
 	return nil
 }
 
@@ -3820,7 +3796,9 @@ func (s *Capability) UnmarshalJSON(data []byte) error {
 
 // Encode encodes ChainFamily as json.
 func (s ChainFamily) Encode(e *jx.Encoder) {
-	e.Str(string(s))
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
 }
 
 // Decode decodes ChainFamily from json.
@@ -3828,24 +3806,18 @@ func (s *ChainFamily) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode ChainFamily to nil")
 	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
 	}
-	// Try to use constant string.
-	switch ChainFamily(v) {
-	case ChainFamilyEvm:
-		*s = ChainFamilyEvm
-	case ChainFamilyBitcoin:
-		*s = ChainFamilyBitcoin
-	case ChainFamilyTron:
-		*s = ChainFamilyTron
-	case ChainFamilySolana:
-		*s = ChainFamilySolana
-	default:
-		*s = ChainFamily(v)
-	}
-
+	*s = ChainFamily(unwrapped)
 	return nil
 }
 
@@ -22894,7 +22866,9 @@ func (s *VaultResponse) UnmarshalJSON(data []byte) error {
 
 // Encode encodes VaultState as json.
 func (s VaultState) Encode(e *jx.Encoder) {
-	e.Str(string(s))
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
 }
 
 // Decode decodes VaultState from json.
@@ -22902,24 +22876,18 @@ func (s *VaultState) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode VaultState to nil")
 	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
 	}
-	// Try to use constant string.
-	switch VaultState(v) {
-	case VaultStateInvited:
-		*s = VaultStateInvited
-	case VaultStateAccepted:
-		*s = VaultStateAccepted
-	case VaultStateRejected:
-		*s = VaultStateRejected
-	case VaultStateExpired:
-		*s = VaultStateExpired
-	default:
-		*s = VaultState(v)
-	}
-
+	*s = VaultState(unwrapped)
 	return nil
 }
 

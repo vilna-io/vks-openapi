@@ -412,55 +412,7 @@ func (s *AccountSort) UnmarshalText(data []byte) error {
 	}
 }
 
-// The signer-local lifecycle of an account of an accepted vault.
-// Ref: #/components/schemas/AccountState
 type AccountState string
-
-const (
-	AccountStateProvisioning AccountState = "provisioning"
-	AccountStateActive       AccountState = "active"
-	AccountStateFailed       AccountState = "failed"
-)
-
-// AllValues returns all AccountState values.
-func (AccountState) AllValues() []AccountState {
-	return []AccountState{
-		AccountStateProvisioning,
-		AccountStateActive,
-		AccountStateFailed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AccountState) MarshalText() ([]byte, error) {
-	switch s {
-	case AccountStateProvisioning:
-		return []byte(s), nil
-	case AccountStateActive:
-		return []byte(s), nil
-	case AccountStateFailed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AccountState) UnmarshalText(data []byte) error {
-	switch AccountState(data) {
-	case AccountStateProvisioning:
-		*s = AccountStateProvisioning
-		return nil
-	case AccountStateActive:
-		*s = AccountStateActive
-		return nil
-	case AccountStateFailed:
-		*s = AccountStateFailed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
 
 // Ref: #/components/schemas/ActivateCurrentSessionRequest
 type ActivateCurrentSessionRequest struct {
@@ -609,125 +561,7 @@ func (s *ActivationTOTP) SetSetupID(val uuid.UUID) {
 	s.SetupID = val
 }
 
-// The address format an account derives its single address in.
-// Ref: #/components/schemas/AddressFormat
 type AddressFormat string
-
-const (
-	AddressFormatEvm           AddressFormat = "evm"
-	AddressFormatSolana        AddressFormat = "solana"
-	AddressFormatTron          AddressFormat = "tron"
-	AddressFormatP2pkh         AddressFormat = "p2pkh"
-	AddressFormatP2sh          AddressFormat = "p2sh"
-	AddressFormatP2wpkh        AddressFormat = "p2wpkh"
-	AddressFormatP2wsh         AddressFormat = "p2wsh"
-	AddressFormatP2tr          AddressFormat = "p2tr"
-	AddressFormatP2pkhTestnet  AddressFormat = "p2pkh-testnet"
-	AddressFormatP2shTestnet   AddressFormat = "p2sh-testnet"
-	AddressFormatP2wpkhTestnet AddressFormat = "p2wpkh-testnet"
-	AddressFormatP2wshTestnet  AddressFormat = "p2wsh-testnet"
-	AddressFormatP2trTestnet   AddressFormat = "p2tr-testnet"
-)
-
-// AllValues returns all AddressFormat values.
-func (AddressFormat) AllValues() []AddressFormat {
-	return []AddressFormat{
-		AddressFormatEvm,
-		AddressFormatSolana,
-		AddressFormatTron,
-		AddressFormatP2pkh,
-		AddressFormatP2sh,
-		AddressFormatP2wpkh,
-		AddressFormatP2wsh,
-		AddressFormatP2tr,
-		AddressFormatP2pkhTestnet,
-		AddressFormatP2shTestnet,
-		AddressFormatP2wpkhTestnet,
-		AddressFormatP2wshTestnet,
-		AddressFormatP2trTestnet,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AddressFormat) MarshalText() ([]byte, error) {
-	switch s {
-	case AddressFormatEvm:
-		return []byte(s), nil
-	case AddressFormatSolana:
-		return []byte(s), nil
-	case AddressFormatTron:
-		return []byte(s), nil
-	case AddressFormatP2pkh:
-		return []byte(s), nil
-	case AddressFormatP2sh:
-		return []byte(s), nil
-	case AddressFormatP2wpkh:
-		return []byte(s), nil
-	case AddressFormatP2wsh:
-		return []byte(s), nil
-	case AddressFormatP2tr:
-		return []byte(s), nil
-	case AddressFormatP2pkhTestnet:
-		return []byte(s), nil
-	case AddressFormatP2shTestnet:
-		return []byte(s), nil
-	case AddressFormatP2wpkhTestnet:
-		return []byte(s), nil
-	case AddressFormatP2wshTestnet:
-		return []byte(s), nil
-	case AddressFormatP2trTestnet:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AddressFormat) UnmarshalText(data []byte) error {
-	switch AddressFormat(data) {
-	case AddressFormatEvm:
-		*s = AddressFormatEvm
-		return nil
-	case AddressFormatSolana:
-		*s = AddressFormatSolana
-		return nil
-	case AddressFormatTron:
-		*s = AddressFormatTron
-		return nil
-	case AddressFormatP2pkh:
-		*s = AddressFormatP2pkh
-		return nil
-	case AddressFormatP2sh:
-		*s = AddressFormatP2sh
-		return nil
-	case AddressFormatP2wpkh:
-		*s = AddressFormatP2wpkh
-		return nil
-	case AddressFormatP2wsh:
-		*s = AddressFormatP2wsh
-		return nil
-	case AddressFormatP2tr:
-		*s = AddressFormatP2tr
-		return nil
-	case AddressFormatP2pkhTestnet:
-		*s = AddressFormatP2pkhTestnet
-		return nil
-	case AddressFormatP2shTestnet:
-		*s = AddressFormatP2shTestnet
-		return nil
-	case AddressFormatP2wpkhTestnet:
-		*s = AddressFormatP2wpkhTestnet
-		return nil
-	case AddressFormatP2wshTestnet:
-		*s = AddressFormatP2wshTestnet
-		return nil
-	case AddressFormatP2trTestnet:
-		*s = AddressFormatP2trTestnet
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
 
 // Owner-only attribution, excluded from canonical bytes and hashes.
 // Ref: #/components/schemas/AuditActor
@@ -1933,62 +1767,7 @@ func (*CancelHubPairingNoContent) cancelHubPairingRes() {}
 
 type Capability string
 
-// The blockchain family an account's address format belongs to.
-// Ref: #/components/schemas/ChainFamily
 type ChainFamily string
-
-const (
-	ChainFamilyEvm     ChainFamily = "evm"
-	ChainFamilyBitcoin ChainFamily = "bitcoin"
-	ChainFamilyTron    ChainFamily = "tron"
-	ChainFamilySolana  ChainFamily = "solana"
-)
-
-// AllValues returns all ChainFamily values.
-func (ChainFamily) AllValues() []ChainFamily {
-	return []ChainFamily{
-		ChainFamilyEvm,
-		ChainFamilyBitcoin,
-		ChainFamilyTron,
-		ChainFamilySolana,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ChainFamily) MarshalText() ([]byte, error) {
-	switch s {
-	case ChainFamilyEvm:
-		return []byte(s), nil
-	case ChainFamilyBitcoin:
-		return []byte(s), nil
-	case ChainFamilyTron:
-		return []byte(s), nil
-	case ChainFamilySolana:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ChainFamily) UnmarshalText(data []byte) error {
-	switch ChainFamily(data) {
-	case ChainFamilyEvm:
-		*s = ChainFamilyEvm
-		return nil
-	case ChainFamilyBitcoin:
-		*s = ChainFamilyBitcoin
-		return nil
-	case ChainFamilyTron:
-		*s = ChainFamilyTron
-		return nil
-	case ChainFamilySolana:
-		*s = ChainFamilySolana
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
 
 // ChangeMePasswordNoContent is response for ChangeMePassword operation.
 type ChangeMePasswordNoContent struct{}
@@ -12075,42 +11854,37 @@ func (s *VaultSort) UnmarshalText(data []byte) error {
 	}
 }
 
-// The signer-local lifecycle of one vault. The signer sees a vault when its hub sends the invitation
-// to its first version, or the invitation to a later version that brings this signer into the vault;
-// its own accept or reject is the only transition it ever drives. A signer that joined through a later
-// version shows `accepted` once that version is in force, without having decided on the first version.
-// Everything after `accepted` is ceremony progress the accounts list and the vault's version fields
-// carry instead.
-// Ref: #/components/schemas/VaultState
 type VaultState string
 
+type VaultStatesItem string
+
 const (
-	VaultStateInvited  VaultState = "invited"
-	VaultStateAccepted VaultState = "accepted"
-	VaultStateRejected VaultState = "rejected"
-	VaultStateExpired  VaultState = "expired"
+	VaultStatesItemInvited  VaultStatesItem = "invited"
+	VaultStatesItemAccepted VaultStatesItem = "accepted"
+	VaultStatesItemRejected VaultStatesItem = "rejected"
+	VaultStatesItemExpired  VaultStatesItem = "expired"
 )
 
-// AllValues returns all VaultState values.
-func (VaultState) AllValues() []VaultState {
-	return []VaultState{
-		VaultStateInvited,
-		VaultStateAccepted,
-		VaultStateRejected,
-		VaultStateExpired,
+// AllValues returns all VaultStatesItem values.
+func (VaultStatesItem) AllValues() []VaultStatesItem {
+	return []VaultStatesItem{
+		VaultStatesItemInvited,
+		VaultStatesItemAccepted,
+		VaultStatesItemRejected,
+		VaultStatesItemExpired,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s VaultState) MarshalText() ([]byte, error) {
+func (s VaultStatesItem) MarshalText() ([]byte, error) {
 	switch s {
-	case VaultStateInvited:
+	case VaultStatesItemInvited:
 		return []byte(s), nil
-	case VaultStateAccepted:
+	case VaultStatesItemAccepted:
 		return []byte(s), nil
-	case VaultStateRejected:
+	case VaultStatesItemRejected:
 		return []byte(s), nil
-	case VaultStateExpired:
+	case VaultStatesItemExpired:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -12118,19 +11892,19 @@ func (s VaultState) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VaultState) UnmarshalText(data []byte) error {
-	switch VaultState(data) {
-	case VaultStateInvited:
-		*s = VaultStateInvited
+func (s *VaultStatesItem) UnmarshalText(data []byte) error {
+	switch VaultStatesItem(data) {
+	case VaultStatesItemInvited:
+		*s = VaultStatesItemInvited
 		return nil
-	case VaultStateAccepted:
-		*s = VaultStateAccepted
+	case VaultStatesItemAccepted:
+		*s = VaultStatesItemAccepted
 		return nil
-	case VaultStateRejected:
-		*s = VaultStateRejected
+	case VaultStatesItemRejected:
+		*s = VaultStatesItemRejected
 		return nil
-	case VaultStateExpired:
-		*s = VaultStateExpired
+	case VaultStatesItemExpired:
+		*s = VaultStatesItemExpired
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
