@@ -24,7 +24,6 @@ components:
         - membership
         - replacement_in_progress
         - version_conflict
-        - restored_from_backup
         - removal_offers
       properties:
         vault_id:
@@ -83,12 +82,6 @@ components:
             This signer saw proof that a version it had withdrawn became final for other
             participants. It keeps signing with its own current version and considers no
             later version of this vault.
-        restored_from_backup:
-          type: boolean
-          description: >
-            This signer was restored from its own backup and does not remember all its earlier
-            decisions. While the mark is set it considers no later version of this vault and
-            refuses to accept one or to confirm a removal.
         removal_record:
           $ref: "./removal_record.yaml#/components/schemas/RemovalRecord"
         removal_offers:

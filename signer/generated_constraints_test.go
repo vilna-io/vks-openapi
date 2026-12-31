@@ -444,8 +444,6 @@ const invitationFixture = `{
 	"warnings": [{"kind": "keeps_removed_participant", "signer_id": "019d0000-0000-7000-8000-0000000000a6"}],
 	"accounts_losing_signing_count": 0,
 	"accounts_losing_signing": [],
-	"accounts_losing_restorability_count": 0,
-	"accounts_losing_restorability": [],
 	"accounts_at_risk_hash": "sha256:600e751dd64f1f3fb86ae9bd0d54e3a6a1762af31d15567898830b4adbe60b4b",
 	"access_rule": {"required_signer_ids": ["019d0000-0000-7000-8000-0000000000a4"], "additional_signer_ids": [], "threshold_k": 0},
 	"received_at": "2026-12-01T00:00:00Z",
@@ -526,23 +524,9 @@ func TestAcceptInvitationBodyIsOptionalAndClosed(t *testing.T) {
 	}
 }
 
-func TestInvitationCarriesRestorabilityAndTheAtRiskHash(t *testing.T) {
-	for _, field := range []string{"accounts_losing_restorability_count", "accounts_at_risk_hash"} {
-		if _, err := decodeInvitation(t, func(fields map[string]any) { delete(fields, field) }); err == nil {
-			t.Errorf("invitation without %s accepted", field)
-		}
-	}
-	if _, err := decodeInvitation(t, func(fields map[string]any) { delete(fields, "accounts_losing_restorability") }); err != nil {
-		t.Errorf("list item without accounts_losing_restorability refused: %v", err)
-	}
-	for _, tc := range []struct {
-		count int
-		valid bool
-	}{{0, true}, {100000, true}, {100001, false}, {-1, false}} {
-		_, err := decodeInvitation(t, func(fields map[string]any) { fields["accounts_losing_restorability_count"] = tc.count })
-		if (err == nil) != tc.valid {
-			t.Errorf("accounts_losing_restorability_count %d: err %v", tc.count, err)
-		}
+func TestInvitationCarriesTheAtRiskHash(t *testing.T) {
+	if _, err := decodeInvitation(t, func(fields map[string]any) { delete(fields, "accounts_at_risk_hash") }); err == nil {
+		t.Error("invitation without accounts_at_risk_hash accepted")
 	}
 	if _, err := decodeInvitation(t, func(fields map[string]any) { fields["accounts_at_risk_hash"] = "sha256:ABC" }); err == nil {
 		t.Error("malformed accounts_at_risk_hash accepted")
@@ -665,7 +649,7 @@ func TestEveryNewProblemCodeIsListed(t *testing.T) {
 		"invitation.not_found", "invitation.not_pending", "invitation.expired",
 		"invitation.withdrawn", "invitation.sibling_live", "invitation.marks_missing",
 		"invitation.accounts_unconfirmed", "invitation.revocation_not_allowed",
-		"vault.restored_from_backup", "vault.removal_not_allowed",
+		"vault.removal_not_allowed",
 	} {
 		if !slicesContain(oas.ProblemCodes, code) {
 			t.Errorf("problem code %s is not listed", code)

@@ -36,8 +36,8 @@ components:
           $ref: "../common/hash.yaml#/components/schemas/Hash"
           description: >
             The invitation's `accounts_at_risk_hash`: the managers confirm that the accounts of
-            `accounts_losing_signing` lose signing and those of `accounts_losing_restorability`
-            lose restorability once this version is in force. When nothing is at risk it is
+            `accounts_losing_signing` lose signing once this version is in force. When nothing
+            is at risk it is
             the hash of the empty list. It must equal the hash this signer computes when the
             acceptance is committed; a different hash is refused with
             `invitation.accounts_unconfirmed`, and the managers read the invitation again and

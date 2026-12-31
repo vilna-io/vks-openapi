@@ -10,8 +10,8 @@ post:
     Problems: 404 `invitation.not_found`; 409 `invitation.not_pending`,
     `invitation.withdrawn`, `invitation.sibling_live` (this signer already holds a live
     acceptance or removal record for another version replacing the same previous version),
-    `vault.restored_from_backup`, and for kind `vault` `vault.decision_conflict`,
-    `vault.not_invited`, `vault.immutable_mismatch`; 422 `invitation.expired`,
+    and for kind `vault` `vault.decision_conflict`, `vault.not_invited`,
+    `vault.immutable_mismatch`; 422 `invitation.expired`,
     `invitation.marks_missing`, `invitation.accounts_unconfirmed`, and for kind `vault`
     `vault.expired`.
     Access: authenticated owner only. Operator and limited sessions forbidden.

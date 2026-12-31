@@ -111,7 +111,6 @@ const vaultFixture = `{
 	"membership": "member",
 	"replacement_in_progress": false,
 	"version_conflict": false,
-	"restored_from_backup": false,
 	"removal_record": {"vault_hash": "sha256:` + "9999999999999999999999999999999999999999999999999999999999999999" + `", "recorded_at": "2026-12-03T00:00:00Z"},
 	"removal_offers": [{
 		"vault_hash": "sha256:` + "9999999999999999999999999999999999999999999999999999999999999999" + `",
