@@ -590,7 +590,7 @@ paths:
       operationId: confirmVaultRemoval
       summary: Confirm removal
       description: |
-        Record that this signer leaves the vault with the version whose hash the owner enters, after confirming it with the administrators of the other participants. The hash must be one of the vault's `removal_offers`, replace this signer's current version and not be withdrawn, and this signer must hold no live acceptance or removal record for another version replacing the same previous version. The confirmation commits this signer: the owner cannot withdraw it, and it lapses only if that version is rejected. While it stands, this signer accepts no other version that follows the same previous version. Once that version takes effect, this signer is no longer a participant of the vault, and the other signers refuse signing sessions that include it. Problems: 404 `vault.not_found`; 422 `vault.removal_not_allowed`, whose `detail` equals exactly one of the tokens `unknown_hash`, `not_current`, `withdrawn` or `sibling_live`. Access: authenticated owner only. Operator and limited sessions forbidden.
+        Record that this signer leaves the vault with the version whose hash the owner enters, after confirming it with the administrators of the other participants. The hash must be one of the vault's `removal_offers`, replace this signer's current version and not be withdrawn, and this signer must hold no live acceptance or removal record for another version replacing the same previous version. The confirmation commits this signer: the owner cannot withdraw it, and it lapses only if that version is rejected. While it stands, this signer accepts no other version that follows the same previous version. Once that version takes effect, this signer takes part in no later version of the vault: the other signers refuse sessions that include it under that version or a later one. It still signs for the vault's accounts that stand on a version in which it holds a seat. Problems: 404 `vault.not_found`; 422 `vault.removal_not_allowed`, whose `detail` equals exactly one of the tokens `unknown_hash`, `not_current`, `withdrawn` or `sibling_live`. Access: authenticated owner only. Operator and limited sessions forbidden.
       tags:
         - vault
       parameters:
@@ -2735,18 +2735,17 @@ components:
     Vault:
       type: object
       description: |
-        One vault this signer was invited to or holds a share in. The fields from `vault_hash` to `decided_at` describe the vault's first version: its hash, its participants and access rule, and this signer's decision on it. A signer that joined through a later version never decided on the first version; for it these fields describe the first version as this signer received it with the version it joined by. They never show later holders. `current_vault_hash`, `sequence` and `own_seat` describe where the vault stands now. Clients ignore unknown members.
+        One vault this signer was invited to or holds a share in, shown at one version: the latest final version this signer verified; for `membership: replaced`, the last version in which this signer holds a seat; while the vault is `invited`, `rejected` or `expired`, the first version it was invited to. The decision on any version is in its invitation. Clients ignore unknown members.
       required:
         - vault_id
         - state
         - vault_hash
+        - sequence
         - participants
         - access_rule
-        - received_at
-        - expires_at
-        - sequence
         - own_seat
         - membership
+        - received_at
         - replacement_in_progress
         - version_conflict
         - removal_offers
@@ -2759,49 +2758,39 @@ components:
           $ref: '#/components/schemas/VaultState'
         vault_hash:
           $ref: '#/components/schemas/Hash'
-          description: The first version's manifest hash — what the owner compares out of band before accepting.
-        participants:
-          type: array
-          description: The first version's participants, not the current holders.
-          items:
-            $ref: '#/components/schemas/VaultParticipant'
-        access_rule:
-          $ref: '#/components/schemas/AccessRule'
-        received_at:
-          type: string
-          format: date-time
-        expires_at:
-          type: string
-          format: date-time
-          description: End of the acceptance window; a decision landing after it leaves the vault `expired`.
-        decided_at:
-          type: string
-          format: date-time
-          description: When this signer's acceptance or rejection was committed. Absent while `invited`.
+          description: The hash of the version shown.
         sequence:
           type: integer
           format: int64
           minimum: 0
           maximum: 63
-          description: The depth of this signer's current version of the vault; 0 until a later version is in force.
-        current_vault_hash:
-          $ref: '#/components/schemas/Hash'
-          description: |
-            The hash of this signer's current version, the latest one in force for it. Absent while no version is in force for this signer.
+          description: The depth of the version shown; 0 for the first version.
+        participants:
+          type: array
+          maxItems: 5
+          description: The participants of the version shown, with their seats.
+          items:
+            $ref: '#/components/schemas/VaultParticipant'
+        access_rule:
+          $ref: '#/components/schemas/AccessRule'
         own_seat:
           type: string
-          description: The seat this signer holds in the vault, in the same form as `InvitationSeat.seat`.
+          description: The seat this signer holds in the version shown, in the form of `InvitationSeat.seat`.
         membership:
           type: string
           description: |
-            Known values: `member`, this signer holds its seat in the current version; `replaced`, a version in force gave this signer's seat to another holder and this signer no longer takes part in the vault. New values may be added.
+            Known values: `member`, this signer holds its seat in the latest final version; `replaced`, a later version in force gave this signer's seat to another holder. A replaced signer takes part in no later version, and still signs for the vault's accounts that stand on a version in which it holds a seat; it does not learn when they move on, so keep it running until the coordinator shows it holds none. New values may be added; show an unrecognized value as unknown.
+        received_at:
+          type: string
+          format: date-time
+          description: When this signer first received the vault.
         replacement_in_progress:
           type: boolean
           description: A later version of this vault is proposed and is neither final nor withdrawn for this signer.
         version_conflict:
           type: boolean
           description: |
-            This signer saw proof that a version it had withdrawn became final for other participants. It keeps signing with its own current version and considers no later version of this vault.
+            This signer saw proof that a version it had withdrawn became final for other participants. It keeps signing with its own versions and considers no later version of this vault.
         removal_record:
           $ref: '#/components/schemas/RemovalRecord'
         removal_offers:

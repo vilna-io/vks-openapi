@@ -11852,42 +11852,36 @@ func (s *UserStatus) UnmarshalText(data []byte) error {
 	}
 }
 
-// One vault this signer was invited to or holds a share in. The fields from `vault_hash` to
-// `decided_at` describe the vault's first version: its hash, its participants and access rule, and
-// this signer's decision on it. A signer that joined through a later version never decided on the
-// first version; for it these fields describe the first version as this signer received it with the
-// version it joined by. They never show later holders. `current_vault_hash`, `sequence` and `own_seat`
-// describe where the vault stands now. Clients ignore unknown members.
+// One vault this signer was invited to or holds a share in, shown at one version: the latest final
+// version this signer verified; for `membership: replaced`, the last version in which this signer
+// holds a seat; while the vault is `invited`, `rejected` or `expired`, the first version it was
+// invited to. The decision on any version is in its invitation. Clients ignore unknown members.
 // Ref: #/components/schemas/Vault
 type Vault struct {
 	// The vault's id, identical to the hub's `vault_id` and to the `invitation_id` of its first version.
 	VaultID uuid.UUID  `json:"vault_id"`
 	State   VaultState `json:"state"`
-	// The first version's manifest hash — what the owner compares out of band before accepting.
+	// The hash of the version shown.
 	VaultHash Hash `json:"vault_hash"`
-	// The first version's participants, not the current holders.
+	// The depth of the version shown; 0 for the first version.
+	Sequence int64 `json:"sequence"`
+	// The participants of the version shown, with their seats.
 	Participants []VaultParticipant `json:"participants"`
 	AccessRule   AccessRule         `json:"access_rule"`
-	ReceivedAt   time.Time          `json:"received_at"`
-	// End of the acceptance window; a decision landing after it leaves the vault `expired`.
-	ExpiresAt time.Time `json:"expires_at"`
-	// When this signer's acceptance or rejection was committed. Absent while `invited`.
-	DecidedAt OptDateTime `json:"decided_at"`
-	// The depth of this signer's current version of the vault; 0 until a later version is in force.
-	Sequence int64 `json:"sequence"`
-	// The hash of this signer's current version, the latest one in force for it. Absent while no version
-	// is in force for this signer.
-	CurrentVaultHash OptHash `json:"current_vault_hash"`
-	// The seat this signer holds in the vault, in the same form as `InvitationSeat.seat`.
+	// The seat this signer holds in the version shown, in the form of `InvitationSeat.seat`.
 	OwnSeat string `json:"own_seat"`
-	// Known values: `member`, this signer holds its seat in the current version; `replaced`, a version in
-	// force gave this signer's seat to another holder and this signer no longer takes part in the vault.
-	// New values may be added.
+	// Known values: `member`, this signer holds its seat in the latest final version; `replaced`, a later
+	// version in force gave this signer's seat to another holder. A replaced signer takes part in no later
+	// version, and still signs for the vault's accounts that stand on a version in which it holds a seat;
+	// it does not learn when they move on, so keep it running until the coordinator shows it holds none.
+	// New values may be added; show an unrecognized value as unknown.
 	Membership string `json:"membership"`
+	// When this signer first received the vault.
+	ReceivedAt time.Time `json:"received_at"`
 	// A later version of this vault is proposed and is neither final nor withdrawn for this signer.
 	ReplacementInProgress bool `json:"replacement_in_progress"`
 	// This signer saw proof that a version it had withdrawn became final for other participants. It keeps
-	// signing with its own current version and considers no later version of this vault.
+	// signing with its own versions and considers no later version of this vault.
 	VersionConflict bool             `json:"version_conflict"`
 	RemovalRecord   OptRemovalRecord `json:"removal_record"`
 	// Later versions the hub sent that remove this signer from the vault. Possibly empty.
@@ -11909,6 +11903,11 @@ func (s *Vault) GetVaultHash() Hash {
 	return s.VaultHash
 }
 
+// GetSequence returns the value of Sequence.
+func (s *Vault) GetSequence() int64 {
+	return s.Sequence
+}
+
 // GetParticipants returns the value of Participants.
 func (s *Vault) GetParticipants() []VaultParticipant {
 	return s.Participants
@@ -11919,31 +11918,6 @@ func (s *Vault) GetAccessRule() AccessRule {
 	return s.AccessRule
 }
 
-// GetReceivedAt returns the value of ReceivedAt.
-func (s *Vault) GetReceivedAt() time.Time {
-	return s.ReceivedAt
-}
-
-// GetExpiresAt returns the value of ExpiresAt.
-func (s *Vault) GetExpiresAt() time.Time {
-	return s.ExpiresAt
-}
-
-// GetDecidedAt returns the value of DecidedAt.
-func (s *Vault) GetDecidedAt() OptDateTime {
-	return s.DecidedAt
-}
-
-// GetSequence returns the value of Sequence.
-func (s *Vault) GetSequence() int64 {
-	return s.Sequence
-}
-
-// GetCurrentVaultHash returns the value of CurrentVaultHash.
-func (s *Vault) GetCurrentVaultHash() OptHash {
-	return s.CurrentVaultHash
-}
-
 // GetOwnSeat returns the value of OwnSeat.
 func (s *Vault) GetOwnSeat() string {
 	return s.OwnSeat
@@ -11952,6 +11926,11 @@ func (s *Vault) GetOwnSeat() string {
 // GetMembership returns the value of Membership.
 func (s *Vault) GetMembership() string {
 	return s.Membership
+}
+
+// GetReceivedAt returns the value of ReceivedAt.
+func (s *Vault) GetReceivedAt() time.Time {
+	return s.ReceivedAt
 }
 
 // GetReplacementInProgress returns the value of ReplacementInProgress.
@@ -11989,6 +11968,11 @@ func (s *Vault) SetVaultHash(val Hash) {
 	s.VaultHash = val
 }
 
+// SetSequence sets the value of Sequence.
+func (s *Vault) SetSequence(val int64) {
+	s.Sequence = val
+}
+
 // SetParticipants sets the value of Participants.
 func (s *Vault) SetParticipants(val []VaultParticipant) {
 	s.Participants = val
@@ -11999,31 +11983,6 @@ func (s *Vault) SetAccessRule(val AccessRule) {
 	s.AccessRule = val
 }
 
-// SetReceivedAt sets the value of ReceivedAt.
-func (s *Vault) SetReceivedAt(val time.Time) {
-	s.ReceivedAt = val
-}
-
-// SetExpiresAt sets the value of ExpiresAt.
-func (s *Vault) SetExpiresAt(val time.Time) {
-	s.ExpiresAt = val
-}
-
-// SetDecidedAt sets the value of DecidedAt.
-func (s *Vault) SetDecidedAt(val OptDateTime) {
-	s.DecidedAt = val
-}
-
-// SetSequence sets the value of Sequence.
-func (s *Vault) SetSequence(val int64) {
-	s.Sequence = val
-}
-
-// SetCurrentVaultHash sets the value of CurrentVaultHash.
-func (s *Vault) SetCurrentVaultHash(val OptHash) {
-	s.CurrentVaultHash = val
-}
-
 // SetOwnSeat sets the value of OwnSeat.
 func (s *Vault) SetOwnSeat(val string) {
 	s.OwnSeat = val
@@ -12032,6 +11991,11 @@ func (s *Vault) SetOwnSeat(val string) {
 // SetMembership sets the value of Membership.
 func (s *Vault) SetMembership(val string) {
 	s.Membership = val
+}
+
+// SetReceivedAt sets the value of ReceivedAt.
+func (s *Vault) SetReceivedAt(val time.Time) {
+	s.ReceivedAt = val
 }
 
 // SetReplacementInProgress sets the value of ReplacementInProgress.

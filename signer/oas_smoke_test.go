@@ -808,7 +808,7 @@ func TestManagerSchemasExposeBindingsButNotSecretsOrArtifactBytes(t *testing.T) 
 	}{
 		"Vault": {
 			path:   "contract/schemas/vault/vault.yaml",
-			fields: []string{"vault_id", "state", "vault_hash", "participants", "access_rule", "received_at", "expires_at", "sequence", "own_seat", "membership", "replacement_in_progress", "version_conflict", "removal_offers"},
+			fields: []string{"vault_id", "state", "vault_hash", "sequence", "participants", "access_rule", "own_seat", "membership", "received_at", "replacement_in_progress", "version_conflict", "removal_offers"},
 		},
 		"Invitation": {
 			path:   "contract/schemas/invitation/invitation.yaml",

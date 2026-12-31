@@ -680,3 +680,32 @@ func TestEveryNewProblemCodeIsListed(t *testing.T) {
 		}
 	}
 }
+
+func TestVaultParticipantsAreBounded(t *testing.T) {
+	for _, tc := range []struct {
+		count int
+		valid bool
+	}{{5, true}, {6, false}} {
+		var fields map[string]any
+		if err := json.Unmarshal([]byte(vaultFixture), &fields); err != nil {
+			t.Fatal(err)
+		}
+		participant := fields["participants"].([]any)[0]
+		participants := make([]any, tc.count)
+		for i := range participants {
+			participants[i] = participant
+		}
+		fields["participants"] = participants
+		wire, err := json.Marshal(fields)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var vault oas.Vault
+		if err := vault.Decode(jx.DecodeBytes(wire)); err != nil {
+			t.Fatal(err)
+		}
+		if err := vault.Validate(); (err == nil) != tc.valid {
+			t.Errorf("vault with %d participants: err %v", tc.count, err)
+		}
+	}
+}
