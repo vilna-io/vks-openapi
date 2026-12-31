@@ -1720,12 +1720,9 @@ components:
         - invitation.marks_missing
         - invitation.accounts_unconfirmed
         - invitation.revocation_not_allowed
-        - ceremony.stale_attempt
         - ceremony.expired
         - ceremony.envelope_replay
         - ceremony.invalid_envelope
-        - ceremony.native_state_lost
-        - ceremony.public_key_mismatch
         - ceremony.attestation_invalid
         - ceremony.identity_mismatch
         - ceremony.unsupported_protocol
@@ -4180,27 +4177,16 @@ components:
           type: string
           enum:
             - system
-    HistoricalUnknownAuditActor:
-      type: object
-      required:
-        - kind
-      properties:
-        kind:
-          type: string
-          enum:
-            - historical_unknown
     AuditActor:
-      description: Owner-only attribution, excluded from canonical bytes and hashes. Historical unknown attribution never invents a user identity.
+      description: Owner-only attribution, excluded from canonical bytes and hashes.
       discriminator:
         propertyName: kind
         mapping:
           human: '#/components/schemas/HumanAuditActor'
           system: '#/components/schemas/SystemAuditActor'
-          historical_unknown: '#/components/schemas/HistoricalUnknownAuditActor'
       oneOf:
         - $ref: '#/components/schemas/HumanAuditActor'
         - $ref: '#/components/schemas/SystemAuditActor'
-        - $ref: '#/components/schemas/HistoricalUnknownAuditActor'
     AuditEventPayloadHash:
       type: string
       pattern: ^(sha256:[0-9a-f]{64})?$

@@ -729,16 +729,14 @@ func (s *AddressFormat) UnmarshalText(data []byte) error {
 	}
 }
 
-// Owner-only attribution, excluded from canonical bytes and hashes. Historical unknown attribution
-// never invents a user identity.
+// Owner-only attribution, excluded from canonical bytes and hashes.
 // Ref: #/components/schemas/AuditActor
 // AuditActor represents sum type.
 type AuditActor struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                        AuditActorType
-	HumanAuditActor             HumanAuditActor
-	SystemAuditActor            SystemAuditActor
-	HistoricalUnknownAuditActor HistoricalUnknownAuditActor
+	Type             AuditActorType
+	HumanAuditActor  HumanAuditActor
+	SystemAuditActor SystemAuditActor
 }
 
 // AuditActorType is oneOf type of AuditActor.
@@ -746,9 +744,8 @@ type AuditActorType string
 
 // Possible values for AuditActorType.
 const (
-	HumanAuditActorAuditActor             AuditActorType = "human"
-	SystemAuditActorAuditActor            AuditActorType = "system"
-	HistoricalUnknownAuditActorAuditActor AuditActorType = "historical_unknown"
+	HumanAuditActorAuditActor  AuditActorType = "human"
+	SystemAuditActorAuditActor AuditActorType = "system"
 )
 
 // IsHumanAuditActor reports whether AuditActor is HumanAuditActor.
@@ -756,11 +753,6 @@ func (s AuditActor) IsHumanAuditActor() bool { return s.Type == HumanAuditActorA
 
 // IsSystemAuditActor reports whether AuditActor is SystemAuditActor.
 func (s AuditActor) IsSystemAuditActor() bool { return s.Type == SystemAuditActorAuditActor }
-
-// IsHistoricalUnknownAuditActor reports whether AuditActor is HistoricalUnknownAuditActor.
-func (s AuditActor) IsHistoricalUnknownAuditActor() bool {
-	return s.Type == HistoricalUnknownAuditActorAuditActor
-}
 
 // SetHumanAuditActor sets AuditActor to HumanAuditActor.
 func (s *AuditActor) SetHumanAuditActor(v HumanAuditActor) {
@@ -801,27 +793,6 @@ func (s AuditActor) GetSystemAuditActor() (v SystemAuditActor, ok bool) {
 func NewSystemAuditActorAuditActor(v SystemAuditActor) AuditActor {
 	var s AuditActor
 	s.SetSystemAuditActor(v)
-	return s
-}
-
-// SetHistoricalUnknownAuditActor sets AuditActor to HistoricalUnknownAuditActor.
-func (s *AuditActor) SetHistoricalUnknownAuditActor(v HistoricalUnknownAuditActor) {
-	s.Type = HistoricalUnknownAuditActorAuditActor
-	s.HistoricalUnknownAuditActor = v
-}
-
-// GetHistoricalUnknownAuditActor returns HistoricalUnknownAuditActor and true boolean if AuditActor is HistoricalUnknownAuditActor.
-func (s AuditActor) GetHistoricalUnknownAuditActor() (v HistoricalUnknownAuditActor, ok bool) {
-	if !s.IsHistoricalUnknownAuditActor() {
-		return v, false
-	}
-	return s.HistoricalUnknownAuditActor, true
-}
-
-// NewHistoricalUnknownAuditActorAuditActor returns new AuditActor from HistoricalUnknownAuditActor.
-func NewHistoricalUnknownAuditActorAuditActor(v HistoricalUnknownAuditActor) AuditActor {
-	var s AuditActor
-	s.SetHistoricalUnknownAuditActor(v)
 	return s
 }
 
@@ -4257,55 +4228,6 @@ func (*ForbiddenProblem) updateSettingsRes()           {}
 func (*ForbiddenProblem) verifyCurrentSessionTOTPRes() {}
 
 type Hash string
-
-// Ref: #/components/schemas/HistoricalUnknownAuditActor
-type HistoricalUnknownAuditActor struct {
-	Kind HistoricalUnknownAuditActorKind `json:"kind"`
-}
-
-// GetKind returns the value of Kind.
-func (s *HistoricalUnknownAuditActor) GetKind() HistoricalUnknownAuditActorKind {
-	return s.Kind
-}
-
-// SetKind sets the value of Kind.
-func (s *HistoricalUnknownAuditActor) SetKind(val HistoricalUnknownAuditActorKind) {
-	s.Kind = val
-}
-
-type HistoricalUnknownAuditActorKind string
-
-const (
-	HistoricalUnknownAuditActorKindHistoricalUnknown HistoricalUnknownAuditActorKind = "historical_unknown"
-)
-
-// AllValues returns all HistoricalUnknownAuditActorKind values.
-func (HistoricalUnknownAuditActorKind) AllValues() []HistoricalUnknownAuditActorKind {
-	return []HistoricalUnknownAuditActorKind{
-		HistoricalUnknownAuditActorKindHistoricalUnknown,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s HistoricalUnknownAuditActorKind) MarshalText() ([]byte, error) {
-	switch s {
-	case HistoricalUnknownAuditActorKindHistoricalUnknown:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *HistoricalUnknownAuditActorKind) UnmarshalText(data []byte) error {
-	switch HistoricalUnknownAuditActorKind(data) {
-	case HistoricalUnknownAuditActorKindHistoricalUnknown:
-		*s = HistoricalUnknownAuditActorKindHistoricalUnknown
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
 
 // What the Hub said about this signer's name in its most recent status response: `unknown` until the
 // Hub has answered, `accepted` when the Hub holds this name for this signer, `conflict` when another

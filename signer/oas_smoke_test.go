@@ -1686,8 +1686,8 @@ func TestAuthErrorVocabularyAndBearerChallenges(t *testing.T) {
 func TestAuditActorSchemaPrivacy(t *testing.T) {
 	for _, surface := range []string{"internal.gen.yaml", "public.gen.yaml"} {
 		actor := schemaComponent(t, surface, "AuditActor")
-		if len(actor["oneOf"].([]any)) != 3 {
-			t.Fatal("three actor variants required")
+		if len(actor["oneOf"].([]any)) != 2 {
+			t.Fatal("two actor variants required")
 		}
 		event := schemaComponent(t, surface, "AuditEvent")
 		if !slicesContain(stringSlice(t, event["required"]), "actor") {
@@ -1698,7 +1698,7 @@ func TestAuditActorSchemaPrivacy(t *testing.T) {
 				t.Errorf("%s leaks actor", name)
 			}
 		}
-		for _, name := range []string{"SystemAuditActor", "HistoricalUnknownAuditActor"} {
+		for _, name := range []string{"SystemAuditActor"} {
 			props := schemaComponent(t, surface, name)["properties"].(map[string]any)
 			if len(props) != 1 || props["kind"] == nil {
 				t.Errorf("%s invents identity", name)

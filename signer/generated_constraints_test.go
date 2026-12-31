@@ -89,7 +89,7 @@ func TestGeneratedAuditConstraints(t *testing.T) {
 	}
 
 	event := &oas.AuditEvent{
-		Actor:            oas.NewHistoricalUnknownAuditActorAuditActor(oas.HistoricalUnknownAuditActor{Kind: oas.HistoricalUnknownAuditActorKindHistoricalUnknown}),
+		Actor:            oas.NewSystemAuditActorAuditActor(oas.SystemAuditActor{Kind: oas.SystemAuditActorKindSystem}),
 		AuditEventID:     uuid.MustParse("019d0000-0000-7000-8000-000000000001"),
 		SignerID:         uuid.MustParse("019d0000-0000-7000-8000-000000000002"),
 		Sequence:         0,
@@ -122,7 +122,6 @@ func TestAuditActorVariantsAndPrivacy(t *testing.T) {
 	}{
 		{`{"kind":"human","user_id":"019d0000-0000-7000-8000-000000000001","login_snapshot":"Alice"}`, oas.HumanAuditActorAuditActor},
 		{`{"kind":"system","future":true}`, oas.SystemAuditActorAuditActor},
-		{`{"kind":"historical_unknown"}`, oas.HistoricalUnknownAuditActorAuditActor},
 	} {
 		var actor oas.AuditActor
 		if err := actor.Decode(jx.DecodeStr(tc.wire)); err != nil {
@@ -147,7 +146,7 @@ func TestAuditActorVariantsAndPrivacy(t *testing.T) {
 			t.Fatalf("actor roundtrip changed: %+v, err %v", roundtrip, err)
 		}
 	}
-	for _, wire := range []string{`{}`, `{"kind":"unknown"}`, `{"kind":"human"}`} {
+	for _, wire := range []string{`{}`, `{"kind":"unknown"}`, `{"kind":"human"}`, `{"kind":"historical_unknown"}`} {
 		var actor oas.AuditActor
 		if err := actor.Decode(jx.DecodeStr(wire)); err == nil {
 			t.Errorf("accepted actor %s", wire)
@@ -664,6 +663,14 @@ func TestInvitationListsAreBounded(t *testing.T) {
 	} {
 		if _, err := decodeInvitation(t, tc.mutate); (err == nil) != tc.valid {
 			t.Errorf("%s: err %v", tc.name, err)
+		}
+	}
+}
+
+func TestCeremonyCodesWithoutProducerAreNotListed(t *testing.T) {
+	for _, code := range []string{"ceremony.stale_attempt", "ceremony.native_state_lost", "ceremony.public_key_mismatch"} {
+		if slicesContain(oas.ProblemCodes, code) {
+			t.Errorf("problem code %s is listed", code)
 		}
 	}
 }

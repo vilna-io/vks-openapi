@@ -1,9 +1,0 @@
-components:
-  schemas:
-    HistoricalUnknownAuditActor:
-      type: object
-      required: [kind]
-      properties:
-        kind:
-          type: string
-          enum: [historical_unknown]

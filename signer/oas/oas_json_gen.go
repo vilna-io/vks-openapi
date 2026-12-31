@@ -1290,9 +1290,6 @@ func (s AuditActor) encodeFields(e *jx.Encoder) {
 	case SystemAuditActorAuditActor:
 		e.FieldStart("kind")
 		e.Str("system")
-	case HistoricalUnknownAuditActorAuditActor:
-		e.FieldStart("kind")
-		e.Str("historical_unknown")
 	}
 }
 
@@ -1325,9 +1322,6 @@ func (s *AuditActor) Decode(d *jx.Decoder) error {
 				case "system":
 					s.Type = SystemAuditActorAuditActor
 					found = true
-				case "historical_unknown":
-					s.Type = HistoricalUnknownAuditActorAuditActor
-					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
 				}
@@ -1348,10 +1342,6 @@ func (s *AuditActor) Decode(d *jx.Decoder) error {
 		}
 	case SystemAuditActorAuditActor:
 		if err := s.SystemAuditActor.Decode(d); err != nil {
-			return err
-		}
-	case HistoricalUnknownAuditActorAuditActor:
-		if err := s.HistoricalUnknownAuditActor.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -9053,138 +9043,6 @@ func (s Hash) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *Hash) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *HistoricalUnknownAuditActor) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *HistoricalUnknownAuditActor) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("kind")
-		s.Kind.Encode(e)
-	}
-}
-
-var jsonFieldsNameOfHistoricalUnknownAuditActor = [1]string{
-	0: "kind",
-}
-
-// Decode decodes HistoricalUnknownAuditActor from json.
-func (s *HistoricalUnknownAuditActor) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode HistoricalUnknownAuditActor to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "kind":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Kind.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"kind\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode HistoricalUnknownAuditActor")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfHistoricalUnknownAuditActor) {
-					name = jsonFieldsNameOfHistoricalUnknownAuditActor[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *HistoricalUnknownAuditActor) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *HistoricalUnknownAuditActor) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes HistoricalUnknownAuditActorKind as json.
-func (s HistoricalUnknownAuditActorKind) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes HistoricalUnknownAuditActorKind from json.
-func (s *HistoricalUnknownAuditActorKind) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode HistoricalUnknownAuditActorKind to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch HistoricalUnknownAuditActorKind(v) {
-	case HistoricalUnknownAuditActorKindHistoricalUnknown:
-		*s = HistoricalUnknownAuditActorKindHistoricalUnknown
-	default:
-		*s = HistoricalUnknownAuditActorKind(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s HistoricalUnknownAuditActorKind) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *HistoricalUnknownAuditActorKind) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
