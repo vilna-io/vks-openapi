@@ -2880,7 +2880,7 @@ components:
           description: The single address derived from the public key for this account's address format. Absent while the account's key generation is in progress. An account this signer is becoming a holder of shows it from the start.
         certificate_hash:
           $ref: '#/components/schemas/Hash'
-          description: The published account certificate's hash. Absent until the account is certified.
+          description: The hash of the account certificate this signer's share belongs to. Absent while the account's key generation is in progress and while this signer is becoming a holder of the account.
         failure_code:
           type: string
           minLength: 1

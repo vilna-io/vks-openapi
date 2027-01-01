@@ -194,7 +194,8 @@ type Account struct {
 	// account's key generation is in progress. An account this signer is becoming a holder of shows it
 	// from the start.
 	Address OptString `json:"address"`
-	// The published account certificate's hash. Absent until the account is certified.
+	// The hash of the account certificate this signer's share belongs to. Absent while the account's key
+	// generation is in progress and while this signer is becoming a holder of the account.
 	CertificateHash OptHash `json:"certificate_hash"`
 	// A stable `entity.reason` code naming why this account reached `failed`. Absent otherwise.
 	FailureCode OptString `json:"failure_code"`
