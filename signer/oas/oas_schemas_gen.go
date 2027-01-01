@@ -182,14 +182,17 @@ type Account struct {
 	// The MPC suite this account runs.
 	Suite string `json:"suite"`
 	// The key epoch of the certificate the account is current on: 0 from its key generation, greater after
-	// each completed move of the account to a later version of its vault.
+	// each completed move of the account to a later version of its vault. For an account this signer is
+	// becoming a holder of, the key epoch of the session that brings it in.
 	KeyEpoch int64        `json:"key_epoch"`
 	State    AccountState `json:"state"`
-	// The account's converged public key, encoded per the suite's key profile. Absent until provisioning
-	// succeeds.
+	// The account's converged public key, encoded per the suite's key profile. Absent while the account's
+	// key generation is in progress. An account this signer is becoming a holder of shows it from the
+	// start, since a move does not change the key.
 	PublicKey []byte `json:"public_key"`
-	// The single address derived from the public key for this account's address format. Absent until
-	// provisioning succeeds.
+	// The single address derived from the public key for this account's address format. Absent while the
+	// account's key generation is in progress. An account this signer is becoming a holder of shows it
+	// from the start.
 	Address OptString `json:"address"`
 	// The published account certificate's hash. Absent until the account is certified.
 	CertificateHash OptHash `json:"certificate_hash"`

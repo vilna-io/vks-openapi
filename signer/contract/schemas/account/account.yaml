@@ -33,17 +33,17 @@ components:
           type: integer
           format: int64
           minimum: 0
-          description: "The key epoch of the certificate the account is current on: 0 from its key generation, greater after each completed move of the account to a later version of its vault."
+          description: "The key epoch of the certificate the account is current on: 0 from its key generation, greater after each completed move of the account to a later version of its vault. For an account this signer is becoming a holder of, the key epoch of the session that brings it in."
         state:
           $ref: "./account_state.yaml#/components/schemas/AccountState"
         public_key:
           type: string
           format: byte
-          description: The account's converged public key, encoded per the suite's key profile. Absent until provisioning succeeds.
+          description: The account's converged public key, encoded per the suite's key profile. Absent while the account's key generation is in progress. An account this signer is becoming a holder of shows it from the start, since a move does not change the key.
         address:
           type: string
           minLength: 1
-          description: The single address derived from the public key for this account's address format. Absent until provisioning succeeds.
+          description: The single address derived from the public key for this account's address format. Absent while the account's key generation is in progress. An account this signer is becoming a holder of shows it from the start.
         certificate_hash:
           $ref: "../common/hash.yaml#/components/schemas/Hash"
           description: The published account certificate's hash. Absent until the account is certified.
